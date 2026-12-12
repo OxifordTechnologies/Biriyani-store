@@ -217,6 +217,7 @@ form input:focus, form select:focus, form textarea:focus { border-color: var(--a
 
 .float { position: fixed; right: 19px; bottom: max(19px, env(safe-area-inset-bottom)); z-index: 8; display: grid; gap: 10px; }
 .float a, .float button { display: grid; width: 49px; height: 49px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #b43a26; color: white; box-shadow: 0 5px 15px #5a171833; font-size: 1.2rem; text-decoration: none; cursor: pointer; }
+.float svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .float #top { background: var(--brand-deep); }
 #toast { position: fixed; z-index: 30; right: 20px; bottom: 20px; max-width: min(420px, calc(100vw - 40px)); padding: 13px 18px; border-radius: 9px; background: var(--brand); color: white; box-shadow: 0 8px 25px #5a171833; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #toast.show { opacity: 1; }
