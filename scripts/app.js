@@ -111,8 +111,16 @@ enquiry("#contactForm", "Website enquiry");
 
 document.querySelectorAll("[data-cart]").forEach(b => b.onclick = () => $("#cart").showModal());
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
-$("#burger").onclick = () => $("#burger").setAttribute("aria-expanded", $("#links").classList.toggle("open"));
-$("#links").onclick = () => { $("#links").classList.remove("open"); $("#burger").setAttribute("aria-expanded", false); };
+$("#burger").onclick = () => {
+  const open = $("#links").classList.toggle("open");
+  $("#burger").setAttribute("aria-expanded", open);
+  $("#burger").setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+};
+$("#links").onclick = () => {
+  $("#links").classList.remove("open");
+  $("#burger").setAttribute("aria-expanded", false);
+  $("#burger").setAttribute("aria-label", "Open navigation menu");
+};
 document.querySelectorAll(".gallery button").forEach(b => b.onclick = () => {
   const img = b.querySelector("img");
   if (!img) return toast("Photo coming soon.");
@@ -126,6 +134,7 @@ addEventListener("scroll", () => {
 $("#top").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
 Object.entries(CONFIG.social).forEach(([name, url]) => url && $("#social").append(el("a", { href: url, textContent: name + " " })));
 if (CONFIG.mapUrl) $("#map").replaceChildren(el("iframe", { src: CONFIG.mapUrl, title: "Our location", loading: "lazy" }));
+$("#year").textContent = new Date().getFullYear();
 $("#category").append(...[...new Set(MENU.map(p => p.category))].map(c => el("option", { textContent: c })));
 $("#search").oninput = $("#category").onchange = renderMenu;
 renderMenu(); renderCart();
