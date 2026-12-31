@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Minus, Plus, RotateCcw } from "lucide-react";
 import { formatINR } from "@/lib/format";
 import type { PublicMenuItem, PublicSiteSettings } from "@/lib/settings";
 
@@ -16,8 +16,47 @@ interface CinematicBiriyaniHeroProps {
   onAddToOrder: (plates: number) => void;
 }
 
-const TAB_LABELS = ["CHICKEN BIRIYANI", "FAMILY PACK", "PARTY ORDERS"] as const;
-const SPICE_OPTIONS = ["Normal", "Spicy", "Extra Spicy"] as const;
+const RICE_GRAINS = Array.from({ length: 24 }, (_, i) => ({
+  id: i,
+  left: 14 + ((i * 37) % 72),
+  delay: (i % 8) * 55,
+  duration: 420 + (i % 5) * 65,
+  rotate: -35 + ((i * 19) % 70),
+  tint: i % 4 === 0 ? "#f4c44e" : i % 3 === 0 ? "#ffe39a" : "#fff7e2",
+}));
+
+const GARNISH_DROPS = [
+  {
+    id: "mint-1",
+    src: "/assets/images/hero-piece-mint.png",
+    cls: "g-mint-1",
+    delay: 0,
+  },
+  {
+    id: "cashew-1",
+    src: "/assets/images/hero-piece-cashew.png",
+    cls: "g-cashew-1",
+    delay: 110,
+  },
+  {
+    id: "anise-1",
+    src: "/assets/images/hero-piece-anise.png",
+    cls: "g-anise-1",
+    delay: 200,
+  },
+  {
+    id: "mint-2",
+    src: "/assets/images/hero-piece-mint.png",
+    cls: "g-mint-2",
+    delay: 290,
+  },
+  {
+    id: "cashew-2",
+    src: "/assets/images/hero-piece-cashew.png",
+    cls: "g-cashew-2",
+    delay: 370,
+  },
+];
 
 export function CinematicBiriyaniHero({
   settings,
@@ -29,15 +68,9 @@ export function CinematicBiriyaniHero({
   onChangeQty,
   onAddToOrder,
 }: CinematicBiriyaniHeroProps) {
-  const [activeTab, setActiveTab] = useState<0 | 1 | 2>(0);
-  const [partySpice, setPartySpice] =
-    useState<(typeof SPICE_OPTIONS)[number]>("Normal");
-  const [mediaReady, setMediaReady] = useState(false);
-  const [copyShown, setCopyShown] = useState(false);
-  const [lineStyle, setLineStyle] = useState({ width: 0, left: 0 });
-
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const tabBtnRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // 0 = init, 1 = empty bowl, 2 = rice pours in, 3 = chicken lands, 4 = garnishes & side bowls, 5 = copy reveal
+  const [stage, setStage] = useState<0 | 1 | 2 | 3 | 4 | 5>(0);
+  const [playKey, setPlayKey] = useState(0);
 
   const unitPrice = primaryDish
     ? (primaryDish.offerPrice ?? primaryDish.price)
@@ -47,64 +80,114 @@ export function CinematicBiriyaniHero({
       primaryDish.offerPrice !== null &&
       primaryDish.offerPrice < primaryDish.price,
   );
-  const disabled = !orderingOpen || (primaryDish ? !primaryDish.isAvailable : false);
+  const disabled =
+    !orderingOpen || (primaryDish ? !primaryDish.isAvailable : false);
 
-  // Slide burnished-gold underline under the active tab
   useEffect(() => {
-    const placeLine = () => {
-      const btn = tabBtnRefs.current[activeTab];
-      const container = tabsRef.current;
-      if (!btn || !container) return;
-      const r = btn.getBoundingClientRect();
-      const p = container.getBoundingClientRect();
-      setLineStyle({ width: r.width, left: r.left - p.left });
-    };
-    placeLine();
-    window.addEventListener("resize", placeLine);
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(placeLine).catch(() => {});
-    }
-    return () => window.removeEventListener("resize", placeLine);
-  }, [activeTab]);
-
-  // Failsafe so the hero always reveals even if onLoad fires before hydration
-  useEffect(() => {
-    const t = setTimeout(() => setMediaReady(true), 250);
-    return () => clearTimeout(t);
-  }, []);
-
-  // Staggered editorial copy reveal after dramatic plate arrival
-  useEffect(() => {
-    if (!mediaReady) return;
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
-      setCopyShown(true);
+      setStage(5);
       return;
     }
-    const t = setTimeout(() => setCopyShown(true), 520);
-    return () => clearTimeout(t);
-  }, [mediaReady]);
 
-  const scrollToSection = (selector: string) => {
-    document.querySelector(selector)?.scrollIntoView({ behavior: "smooth" });
+    setStage(0);
+    const timers = [
+      setTimeout(() => setStage(1), 60),
+      setTimeout(() => setStage(2), 540),
+      setTimeout(() => setStage(3), 1180),
+      setTimeout(() => setStage(4), 1820),
+      setTimeout(() => setStage(5), 2400),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, [playKey]);
+
+  const scrollToMenu = () => {
+    document.querySelector("#menu")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <section
       id="home"
-      className={`cine-hero${mediaReady ? " is-built" : ""}${copyShown ? " is-shown" : ""}`}
+      className={`cine-hero stage-${stage}${stage >= 5 ? " is-shown" : ""}`}
       aria-label={`${settings.businessName} featured dish`}
     >
-      <div className="cine-media">
+      {/* Multi-stage pixel-locked dish assembly layers */}
+      <div className="cine-media" key={playKey}>
         <img
-          className={`cine-photo tab-${activeTab}`}
+          className={`cine-frame frame-bowl${stage >= 1 ? " active" : ""}`}
+          src="/assets/images/hero-seq-1-bowl.jpg"
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+        />
+        <img
+          className={`cine-frame frame-rice${stage >= 2 ? " active" : ""}`}
+          src="/assets/images/hero-seq-2-rice.jpg"
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+        />
+        <img
+          className={`cine-frame frame-chicken${stage >= 3 ? " active" : ""}`}
+          src="/assets/images/hero-seq-3-chicken.jpg"
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+        />
+        <img
+          className={`cine-frame frame-final${stage >= 4 ? " active" : ""}`}
           src="/assets/images/hero-biriyani-dark.jpg"
           alt="Chankile Biriyani — steaming Special Kerala Chicken Biriyani served with onion raita and curry"
           fetchPriority="high"
-          onLoad={() => setMediaReady(true)}
         />
+
+        {/* Animated falling ingredients overlay */}
+        <div className="cine-fx-stage" aria-hidden="true">
+          {stage === 2 ? (
+            <div className="cine-rice-shower">
+              {RICE_GRAINS.map((g) => (
+                <span
+                  key={g.id}
+                  style={{
+                    left: `${g.left}%`,
+                    backgroundColor: g.tint,
+                    animationDelay: `${g.delay}ms`,
+                    animationDuration: `${g.duration}ms`,
+                    transform: `rotate(${g.rotate}deg)`,
+                  }}
+                />
+              ))}
+            </div>
+          ) : null}
+
+          {stage === 3 ? (
+            <>
+              <img
+                className="cine-drop-chicken"
+                src="/assets/images/hero-piece-chicken.png"
+                alt=""
+              />
+              <span className="cine-impact-glow" />
+            </>
+          ) : null}
+
+          {stage >= 4 && stage <= 5 ? (
+            <div className={`cine-garnish-rain${stage >= 5 ? " settled" : ""}`}>
+              {GARNISH_DROPS.map((item) => (
+                <img
+                  key={item.id}
+                  src={item.src}
+                  alt=""
+                  className={`cine-drop-garnish ${item.cls}`}
+                  style={{ animationDelay: `${item.delay}ms` }}
+                />
+              ))}
+            </div>
+          ) : null}
+        </div>
+
         <div className="cine-spotlight" aria-hidden="true" />
         <div className="cine-steam" aria-hidden="true">
           <span />
@@ -113,174 +196,86 @@ export function CinematicBiriyaniHero({
         </div>
       </div>
 
-      <div
-        className="cine-tabs"
-        ref={tabsRef}
-        role="tablist"
-        aria-label="Featured options"
-      >
-        {TAB_LABELS.map((label, idx) => (
-          <div className="cine-tab-item" key={label}>
-            {idx > 0 ? <i aria-hidden="true" /> : null}
+      {/* Left editorial copy column (reveals cleanly after assembly completes) */}
+      <div className="cine-copy">
+        <h1 className="cine-title">
+          Special
+          <br />
+          Chicken
+          <br />
+          Biriyani
+        </h1>
+        <p className="cine-desc">
+          Fragrant Kerala rice. Slow-cooked spiced chicken.
+          <br />
+          Onion raita &amp; curry.
+        </p>
+        <p className="cine-ml" lang="ml">
+          {primaryDish?.nameMl || "സ്പെഷ്യൽ ചിക്കൻ ബിരിയാണി"} · Fresh daily till{" "}
+          {closingFormatted}
+        </p>
+        <p className="cine-price">
+          {formatINR(unitPrice)}
+          {hasDiscount && primaryDish ? (
+            <s className="cine-strike">{formatINR(primaryDish.price)}</s>
+          ) : null}
+        </p>
+        {!orderingOpen ? (
+          <p className="cine-pause" role="alert">
+            {settings.maintenanceMode
+              ? "Briefly updating — please call or WhatsApp to order."
+              : settings.pauseReason ||
+                "Ordering is temporarily paused — sold out for today."}
+          </p>
+        ) : null}
+        <div className="cine-row">
+          <div className="cine-step" aria-label="Select plate quantity">
             <button
-              ref={(el) => {
-                tabBtnRefs.current[idx] = el;
-              }}
               type="button"
-              role="tab"
-              aria-selected={activeTab === idx}
-              className={activeTab === idx ? "on" : undefined}
-              onClick={() => setActiveTab(idx as 0 | 1 | 2)}
+              aria-label="Decrease quantity"
+              onClick={() => onChangeQty(Math.max(1, qty - 1))}
             >
-              {label}
+              <Minus size={16} aria-hidden="true" />
+            </button>
+            <output className="cine-qty">{qty}</output>
+            <button
+              type="button"
+              aria-label="Increase quantity"
+              onClick={() => onChangeQty(Math.min(99, qty + 1))}
+            >
+              <Plus size={16} aria-hidden="true" />
             </button>
           </div>
-        ))}
-        <span
-          className="cine-tabs-line"
-          style={{
-            width: `${lineStyle.width}px`,
-            transform: `translateX(${lineStyle.left}px)`,
-          }}
-          aria-hidden="true"
-        />
-      </div>
+          <button
+            type="button"
+            className="cine-add"
+            disabled={disabled}
+            onClick={() => onAddToOrder(qty)}
+          >
+            {primaryDish && !primaryDish.isAvailable
+              ? "Sold out"
+              : !orderingOpen
+                ? "Paused"
+                : "Add to order"}
+          </button>
+        </div>
 
-      <div className="cine-copy" key={activeTab}>
-        {activeTab === 0 ? (
-          <>
-            <h1 className="cine-title">
-              Special
-              <br />
-              Chicken Biriyani
-            </h1>
-            <p className="cine-desc">
-              Fragrant Kerala rice. Slow-cooked spiced chicken. Onion raita &amp;
-              curry.
-            </p>
-            <p className="cine-ml" lang="ml">
-              {primaryDish?.nameMl || "സ്പെഷ്യൽ ചിക്കൻ ബിരിയാണി"} · Fresh daily
-              till {closingFormatted}
-            </p>
-            <p className="cine-price">
-              {formatINR(unitPrice)}
-              {hasDiscount && primaryDish ? (
-                <s className="cine-strike">{formatINR(primaryDish.price)}</s>
-              ) : null}
-            </p>
-            {!orderingOpen ? (
-              <p className="cine-pause" role="alert">
-                {settings.maintenanceMode
-                  ? "Briefly updating — please call or WhatsApp to order."
-                  : settings.pauseReason ||
-                    "Ordering is temporarily paused — sold out for today."}
-              </p>
-            ) : null}
-            <div className="cine-row">
-              <div
-                className="cine-step"
-                aria-label="Select plate quantity"
-              >
-                <button
-                  type="button"
-                  aria-label="Decrease quantity"
-                  onClick={() => onChangeQty(Math.max(1, qty - 1))}
-                >
-                  <Minus size={16} aria-hidden="true" />
-                </button>
-                <output className="cine-qty">{qty}</output>
-                <button
-                  type="button"
-                  aria-label="Increase quantity"
-                  onClick={() => onChangeQty(Math.min(99, qty + 1))}
-                >
-                  <Plus size={16} aria-hidden="true" />
-                </button>
-              </div>
-              <button
-                type="button"
-                className="cine-add"
-                disabled={disabled}
-                onClick={() => onAddToOrder(qty)}
-              >
-                {primaryDish && !primaryDish.isAvailable
-                  ? "Sold out"
-                  : !orderingOpen
-                    ? "Paused"
-                    : "Add to order"}
-              </button>
-            </div>
-          </>
-        ) : activeTab === 1 ? (
-          <>
-            <h1 className="cine-title">
-              The Family
-              <br />
-              Feast
-            </h1>
-            <p className="cine-desc">
-              Four steaming plates. Cooling onion raita &amp; tangy Malabar
-              curry.
-            </p>
-            <p className="cine-size">4 plates · Serves 4</p>
-            <p className="cine-price">{formatINR(unitPrice * 4)}</p>
-            <div className="cine-row solo">
-              <button
-                type="button"
-                className="cine-add"
-                disabled={disabled}
-                onClick={() => onAddToOrder(4)}
-              >
-                {primaryDish && !primaryDish.isAvailable
-                  ? "Sold out"
-                  : !orderingOpen
-                    ? "Paused"
-                    : "Add 4 plates"}
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <h1 className="cine-title">
-              Celebration
-              <br />
-              Bulk Orders
-            </h1>
-            <p className="cine-desc">
-              Weddings, birthdays &amp; office lunches. Freshly cooked on time.
-            </p>
-            <p className="cine-size">20 to 500+ plates · Custom spice</p>
-            <div className="cine-opts" role="group" aria-label="Spice level">
-              {SPICE_OPTIONS.map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  className={partySpice === opt ? "on" : undefined}
-                  onClick={() => setPartySpice(opt)}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-            <a
-              href="#party"
-              className="cine-add cine-add-link"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection("#party");
-              }}
-            >
-              Book party order
-            </a>
-          </>
-        )}
+        <button
+          type="button"
+          className="cine-replay"
+          onClick={() => setPlayKey((k) => k + 1)}
+          aria-label="Replay dish animation"
+        >
+          <RotateCcw size={13} aria-hidden="true" />
+          <span>Replay animation</span>
+        </button>
       </div>
 
       <button
         type="button"
         className="cine-chev"
         aria-label="Scroll to order section"
-        onClick={() => scrollToSection("#menu")}
+        onClick={scrollToMenu}
       >
         <svg
           viewBox="0 0 34 20"

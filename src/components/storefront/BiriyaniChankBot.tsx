@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUp,
-  Bot,
   Phone,
   Send,
   ShoppingBag,
@@ -36,18 +35,20 @@ interface BiriyaniChankBotProps {
   onAddToCart: (slug: string, qty: number) => void;
 }
 
+const BOT_AVATAR_SRC = "/assets/images/chank-bot-avatar.jpg";
+
 const NUDGE_MESSAGES = [
   {
     title: "ഹായ്! ഞാൻ സഹായിക്കണോ? 🍛",
-    sub: "Biriyani Chank Bot • വില, ഓർഡർ, ഡെലിവറി",
+    sub: "വില, ഓർഡർ, ഡെലിവറി — ടാപ്പ് ചെയ്യൂ",
   },
   {
     title: "ചൂടോടെ ബിരിയാണി വേണോ? ഞാൻ സഹായിക്കണോ?",
-    sub: "Tap to check today's batch & price",
+    sub: "ഇന്നത്തെ ഫ്രഷ് ബാച്ചും വിലയും അറിയാം",
   },
   {
     title: "പാർട്ടി ഓർഡറോ ഡെലിവറിയോ? ഞാൻ സഹായിക്കണോ?",
-    sub: "Ask anything in Malayalam or English",
+    sub: "മലയാളത്തിലോ English-ലോ ചോദിക്കാം",
   },
 ];
 
@@ -61,12 +62,12 @@ function createWelcomeMessage(
       role: "assistant",
       content: `നമസ്കാരം! ഞാൻ ബിരിയാണി ചങ്ക് ബോട്ട് 😊\n${settings.businessNameMl}-ലെ വില, ഇന്നത്തെ ലഭ്യത, ഡെലിവറി, സമയം, പാർട്ടി ഓർഡർ — എന്തുവേണമെങ്കിലും ചോദിക്കാം.`,
       suggestions: [
-        "വില എത്ര?",
-        "ഇന്ന് ഉണ്ടോ?",
-        "ഡെലിവറി",
-        "സമയം",
-        "പാർട്ടി ഓർഡർ",
-        "എങ്ങനെ ഓർഡർ ചെയ്യാം?",
+        "🍛 വില എത്ര?",
+        "🔥 ഇന്ന് ഉണ്ടോ?",
+        "🛵 ഡെലിവറി",
+        "⏰ സമയം",
+        "🎉 പാർട്ടി ഓർഡർ",
+        "✨ എങ്ങനെ ഓർഡർ ചെയ്യാം?",
       ],
     };
   }
@@ -75,12 +76,12 @@ function createWelcomeMessage(
     role: "assistant",
     content: `Hi! I'm Biriyani Chank Bot 😊\nAsk me anything about ${settings.businessName} — price, today's availability, delivery, opening hours, or party orders!`,
     suggestions: [
-      "Price per plate?",
-      "Available today?",
-      "Delivery details",
-      "Opening hours",
-      "Party orders",
-      "How to order?",
+      "🍛 Price per plate?",
+      "🔥 Available today?",
+      "🛵 Delivery details",
+      "⏰ Opening hours",
+      "🎉 Party orders",
+      "✨ How to order?",
     ],
   };
 }
@@ -135,13 +136,13 @@ export function BiriyaniChankBot({
         hideTimerRef.current = setTimeout(() => {
           setNudgeVisible(false);
           setNudgeIndex((i) => (i + 1) % NUDGE_MESSAGES.length);
-          scheduleNext(28000);
-        }, 7500);
+          scheduleNext(26000);
+        }, 7800);
       }, delayMs);
     };
 
     const initialWait =
-      dismissedUntil > Date.now() ? dismissedUntil - Date.now() + 500 : 3500;
+      dismissedUntil > Date.now() ? dismissedUntil - Date.now() + 500 : 2800;
     scheduleNext(initialWait);
 
     return () => {
@@ -193,13 +194,14 @@ export function BiriyaniChankBot({
   };
 
   const sendMessage = async (textToSend?: string) => {
-    const text = (textToSend ?? input).trim();
+    const text = (textToSend ?? input).replace(/^[^\p{L}\p{N}]+/u, "").trim();
     if (!text || sending) return;
 
+    const displayText = (textToSend ?? input).trim();
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       role: "user",
-      content: text,
+      content: displayText,
     };
 
     const nextHistory = [...messages, userMsg]
@@ -238,7 +240,6 @@ export function BiriyaniChankBot({
         },
       ]);
     } catch {
-      // Seamless local fallback so customers always get accurate store answers
       const fallback = generateChankBotReply(
         text,
         { settings, menu, orderingOpen },
@@ -280,7 +281,9 @@ export function BiriyaniChankBot({
   };
 
   const currentNudge = NUDGE_MESSAGES[nudgeIndex];
-  const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
+  const lastAssistant = [...messages]
+    .reverse()
+    .find((m) => m.role === "assistant");
   const quickSuggestions = lastAssistant?.suggestions ?? [];
 
   return (
@@ -288,16 +291,15 @@ export function BiriyaniChankBot({
       {isOpen ? (
         <aside
           className="chank-bot-panel"
+          data-bot-lang={botLang}
+          lang={botLang}
           role="dialog"
           aria-label="Biriyani Chank Bot"
         >
           <div className="bot-header">
             <div className="bot-header-id">
               <div className="bot-avatar">
-                <img
-                  src={settings.logoUrl || "/assets/images/logo.webp"}
-                  alt=""
-                />
+                <img src={BOT_AVATAR_SRC} alt="Biriyani Chank Bot mascot" />
                 <span className="bot-avatar-dot" aria-hidden="true" />
               </div>
               <div>
@@ -359,6 +361,14 @@ export function BiriyaniChankBot({
                 key={msg.id}
                 className={`bot-msg-row ${msg.role === "user" ? "is-user" : "is-bot"}`}
               >
+                {msg.role === "assistant" ? (
+                  <img
+                    className="bot-mini-avatar"
+                    src={BOT_AVATAR_SRC}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                ) : null}
                 <div className="bot-bubble">
                   <p>{msg.content}</p>
                   {msg.actions && msg.actions.length > 0 ? (
@@ -388,6 +398,12 @@ export function BiriyaniChankBot({
 
             {sending ? (
               <div className="bot-msg-row is-bot">
+                <img
+                  className="bot-mini-avatar"
+                  src={BOT_AVATAR_SRC}
+                  alt=""
+                  aria-hidden="true"
+                />
                 <div className="bot-bubble bot-typing" aria-label="Typing">
                   <span />
                   <span />
@@ -489,6 +505,8 @@ export function BiriyaniChankBot({
           {nudgeVisible && !isOpen ? (
             <div
               className="bot-nudge"
+              data-bot-lang="ml"
+              lang="ml"
               role="status"
               aria-live="polite"
               onClick={handleToggleOpen}
@@ -501,8 +519,12 @@ export function BiriyaniChankBot({
               >
                 <X size={12} aria-hidden="true" />
               </button>
+              <span className="bot-nudge-kicker">
+                <span className="bot-nudge-dot" aria-hidden="true" />
+                Biriyani Chank Bot
+              </span>
               <strong>{currentNudge.title}</strong>
-              <span>{currentNudge.sub}</span>
+              <span className="bot-nudge-sub">{currentNudge.sub}</span>
             </div>
           ) : null}
 
@@ -517,13 +539,18 @@ export function BiriyaniChankBot({
             onClick={handleToggleOpen}
           >
             {isOpen ? (
-              <X size={22} aria-hidden="true" />
+              <X size={24} aria-hidden="true" />
             ) : (
-              <Bot size={24} aria-hidden="true" />
+              <>
+                <span className="bot-launcher-ring" aria-hidden="true" />
+                <img
+                  className="bot-launcher-img"
+                  src={BOT_AVATAR_SRC}
+                  alt="Biriyani Chank Bot"
+                />
+                <span className="bot-online-dot" aria-hidden="true" />
+              </>
             )}
-            {!isOpen ? (
-              <span className="bot-online-dot" aria-hidden="true" />
-            ) : null}
           </button>
         </div>
       </div>
