@@ -2,6 +2,25 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  CheckCircle2,
+  ChefHat,
+  Clock,
+  Flame,
+  Menu,
+  MessageCircle,
+  Minus,
+  Phone,
+  Plus,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  UtensilsCrossed,
+  X,
+} from "lucide-react";
+import {
   buildWhatsAppUrl,
   formatINR,
   formatTime12h,
@@ -12,6 +31,7 @@ import type { PublicMenuItem, PublicSiteSettings } from "@/lib/settings";
 import "@/styles/classic-storefront.css";
 
 const LEGACY_CART_KEY = "ksb-cart";
+const PLATE_PRESETS = [1, 2, 4, 10] as const;
 
 interface ClassicStorefrontProps {
   settings: PublicSiteSettings;
@@ -19,26 +39,29 @@ interface ClassicStorefrontProps {
   orderingOpen: boolean;
 }
 
-const GALLERY_PHOTOS = [
+const OLD_HERO_SUBHEADING =
+  "Fragrant rice, slow-cooked spices and the kind of comfort that brings everyone to the table.";
+
+const CRAFT_ITEMS = [
   {
-    src: "/assets/images/biriyani.jpg",
-    alt: "Chankile Biriyani — chicken biriyani served with raita and curry",
-    aria: "View a serving of chicken biriyani",
+    icon: Sparkles,
+    title: "Fragrant Rice",
+    desc: "Light, aromatic grains layered with care so every spoonful stays fluffy and rich.",
   },
   {
-    src: "/assets/images/closeup.jpg",
-    alt: "Chankile Biriyani — close-up of spiced chicken and fragrant biriyani rice",
-    aria: "View chicken biriyani close-up",
+    icon: Flame,
+    title: "Tender Spiced Chicken",
+    desc: "Marinated in freshly ground Kerala spices and slow-cooked until juicy and tender.",
   },
   {
-    src: "/assets/images/plate.webp",
-    alt: "Chankile Biriyani — plate of Kerala-style chicken biriyani",
-    aria: "View a plate of chicken biriyani",
+    icon: ChefHat,
+    title: "In-House Roasted Masala",
+    desc: "Whole spices roasted and ground fresh in our kitchen — warm, balanced, never heavy.",
   },
   {
-    src: "/assets/images/serving.jpg",
-    alt: "Chankile Biriyani — freshly served chicken biriyani",
-    aria: "View freshly served biriyani",
+    icon: UtensilsCrossed,
+    title: "Packed Hot & Complete",
+    desc: "Every plate arrives steaming hot with cooling onion raita and tangy side curry.",
   },
 ];
 
@@ -46,12 +69,23 @@ const todayYmd = () => new Date().toLocaleDateString("en-CA");
 
 function renderHeroHeading(heading: string) {
   const normalized = heading.trim();
-  if (normalized === "A little more joy in every bite.") {
+  if (
+    normalized === "A little more joy in every bite." ||
+    normalized === "One dish. Pure Kerala Chicken Biriyani."
+  ) {
     return (
       <>
-        A little more <em>joy</em> in every bite.
+        One dish. Pure <em>Kerala</em> Chicken Biriyani.
       </>
     );
+  }
+  return normalized;
+}
+
+function resolveHeroSubheading(subheading: string) {
+  const normalized = subheading.trim();
+  if (!normalized || normalized === OLD_HERO_SUBHEADING) {
+    return "We make just one thing — authentic Kerala-style Special Chicken Biriyani — cooked fresh every day for home delivery, pickup, and celebrations.";
   }
   return normalized;
 }
@@ -64,7 +98,6 @@ export function ClassicStorefront({
   const rootRef = useRef<HTMLDivElement>(null);
   const cartDialogRef = useRef<HTMLDialogElement>(null);
   const checkoutDialogRef = useRef<HTMLDialogElement>(null);
-  const lightboxRef = useRef<HTMLDialogElement>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -73,17 +106,13 @@ export function ClassicStorefront({
   const [category, setCategory] = useState("All");
   const [navOpen, setNavOpen] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
   const [toastOpen, setToastOpen] = useState(false);
   const [toastInDialog, setToastInDialog] = useState<
     "body" | "cart" | "checkout"
   >("body");
-
-  const [lightboxImg, setLightboxImg] = useState<{ src: string; alt: string }>({
-    src: "",
-    alt: "",
-  });
 
   // Checkout state
   const [orderType, setOrderType] = useState<"Home Delivery" | "Pickup">(
@@ -94,7 +123,10 @@ export function ClassicStorefront({
   const [reviewWaUrl, setReviewWaUrl] = useState("");
   const [minDate, setMinDate] = useState("");
 
-  const showToast = (msg: string, target: "body" | "cart" | "checkout" = "body") => {
+  const showToast = (
+    msg: string,
+    target: "body" | "cart" | "checkout" = "body",
+  ) => {
     setToastMsg(msg);
     setToastInDialog(target);
     setToastOpen(true);
@@ -120,11 +152,12 @@ export function ClassicStorefront({
     }
   }, [menu]);
 
-  // Scroll progress bar & back-to-top button (matches original app.js)
+  // Scroll progress bar, sticky header state & back-to-top button
   useEffect(() => {
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(max > 0 ? (window.scrollY / max) * 100 : 0);
+      setScrolled(window.scrollY > 12);
       setShowTop(window.scrollY >= 600);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -132,7 +165,7 @@ export function ClassicStorefront({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Scroll reveal (matches original effects.js)
+  // Scroll reveal
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -207,6 +240,7 @@ export function ClassicStorefront({
   };
 
   const cartTotals = computeTotals("Home Delivery");
+  const checkoutTotals = computeTotals(orderType);
   const cartCount = cartTotals.items.reduce((s, i) => s + i.qty, 0);
 
   const deliveryLabel = (d: number | null) =>
@@ -243,8 +277,7 @@ export function ClassicStorefront({
       showToast("Choose a date and time in the future.", "checkout");
       return;
     }
-    const chosenType =
-      d.type === "Pickup" ? "Pickup" : "Home Delivery";
+    const chosenType = d.type === "Pickup" ? "Pickup" : "Home Delivery";
     const t = computeTotals(chosenType);
     if (!t.items.length) {
       showToast("Your cart is empty.", "checkout");
@@ -260,7 +293,8 @@ export function ClassicStorefront({
       d.email ? `Email: ${d.email}` : "",
       "",
       ...t.items.map(
-        (i) => `${i.nameEn}: ${i.qty} × ${formatINR(i.unitPrice)} = ${formatINR(i.line)}`,
+        (i) =>
+          `${i.nameEn}: ${i.qty} × ${formatINR(i.unitPrice)} = ${formatINR(i.line)}`,
       ),
       "",
       `Subtotal: ${formatINR(t.subtotal)}`,
@@ -320,23 +354,93 @@ export function ClassicStorefront({
   );
   const closingFormatted = formatTime12h(settings.closingTime);
 
+  const startingPrice = useMemo(() => {
+    const prices = menu.map((p) => p.offerPrice ?? p.price);
+    return prices.length ? Math.min(...prices) : 120;
+  }, [menu]);
+
+  const isSingleDish = menu.length === 1;
+  const primaryDish = menu[0];
+
+  const handleDirectCheckout = (p: PublicMenuItem) => {
+    const q = cardQty[p.slug] ?? 1;
+    setQty(p.slug, q);
+    setReviewStep(false);
+    checkoutDialogRef.current?.showModal();
+  };
+
   const toastElement = (
-    <div id="toast" role="status" aria-live="polite" className={toastOpen ? "show" : ""}>
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      className={toastOpen ? "show" : ""}
+    >
       {toastMsg}
     </div>
   );
+
+  const renderCardOrderControls = (p: PublicMenuItem) => {
+    const q = cardQty[p.slug] ?? 1;
+    const disabled = !orderingOpen || !p.isAvailable;
+    const step = (n: number) =>
+      setCardQty((prev) => ({
+        ...prev,
+        [p.slug]: Math.max(1, Math.min(99, (prev[p.slug] ?? 1) + n)),
+      }));
+
+    return (
+      <div className="row order-row">
+        <div className="qty-stepper" aria-label={`Quantity for ${p.nameEn}`}>
+          <button
+            type="button"
+            aria-label="Decrease quantity"
+            onClick={() => step(-1)}
+          >
+            <Minus size={14} aria-hidden="true" />
+          </button>
+          <output>{q}</output>
+          <button
+            type="button"
+            aria-label="Increase quantity"
+            onClick={() => step(1)}
+          >
+            <Plus size={14} aria-hidden="true" />
+          </button>
+        </div>
+        <button
+          type="button"
+          className="gold"
+          disabled={disabled}
+          onClick={() => {
+            setQty(p.slug, (cart[p.slug] || 0) + q);
+            showToast(`Added ${q} × ${p.nameEn}`);
+          }}
+        >
+          <ShoppingBag size={15} aria-hidden="true" />
+          <span>
+            {!p.isAvailable
+              ? "Sold out"
+              : !orderingOpen
+                ? "Paused"
+                : "Add to bag"}
+          </span>
+        </button>
+      </div>
+    );
+  };
 
   return (
     <div className="classic-storefront" ref={rootRef}>
       <div className="bg" aria-hidden="true" />
       <div id="progress" style={{ width: `${progress}%` }} aria-hidden="true" />
 
-      <header className="site-header">
+      <header className={`site-header${scrolled ? " scrolled" : ""}`}>
         <a className="logo" href="#home" aria-label="Chankile Biriyani home">
           <img src={settings.logoUrl || "/assets/images/logo.webp"} alt="" />
           <span>
-            <b>Chankile</b>
-            <small>Kerala biriyani</small>
+            <b>{settings.businessName}</b>
+            <small lang="ml">{settings.businessNameMl}</small>
           </span>
         </a>
         <nav
@@ -345,25 +449,27 @@ export function ClassicStorefront({
           aria-label="Main navigation"
           onClick={() => setNavOpen(false)}
         >
-          <a href="#menu">Our menu</a>
-          <a href="#about">Our story</a>
-          <a href="#gallery">Gallery</a>
-          <a href="#party">Celebrations</a>
+          <a href="#menu">Order</a>
+          <a href="#craft">What’s Inside</a>
+          <a href="#about">Our Story</a>
+          <a href="#party">Party Orders</a>
           <a href="#contact">Contact</a>
         </nav>
         <div className="header-actions">
           <button
             type="button"
-            className="cart-button"
+            className={`cart-button${cartCount > 0 ? " has-items" : ""}`}
             onClick={() => cartDialogRef.current?.showModal()}
             aria-label="Open shopping cart"
           >
-            <span aria-hidden="true">Bag</span>
+            <ShoppingBag size={16} aria-hidden="true" />
+            <span>Bag</span>
             <b id="count">{cartCount}</b>
             <span className="sr"> items in cart</span>
           </button>
           <a className="btn btn-primary header-order" href="#menu">
-            Order now <span aria-hidden="true">↗</span>
+            Order {formatINR(startingPrice)}{" "}
+            <ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </div>
         <button
@@ -373,29 +479,42 @@ export function ClassicStorefront({
           aria-expanded={navOpen}
           onClick={() => setNavOpen((o) => !o)}
         >
-          ☰
+          {navOpen ? (
+            <X size={18} aria-hidden="true" />
+          ) : (
+            <Menu size={18} aria-hidden="true" />
+          )}
         </button>
       </header>
 
       <main>
         <section id="home" className="hero">
           <div className="hero-copy">
-            <p className="eyebrow">
-              <span /> Chankile Biriyani · Made with heart in Kerala
+            <p className="eyebrow eyebrow-pill">
+              <Sparkles size={13} aria-hidden="true" />
+              <span>Chankile Biriyani · Kerala’s One-Dish Kitchen</span>
             </p>
             <h1>{renderHeroHeading(settings.heroHeading)}</h1>
-            <p className="hero-intro">{settings.heroSubheading}</p>
+            <p className="hero-intro">
+              {resolveHeroSubheading(settings.heroSubheading)}
+            </p>
             <div className="hero-actions">
               <a className="btn btn-primary" href="#menu">
-                Explore our menu <span aria-hidden="true">→</span>
+                <span>
+                  Order Chicken Biriyani — {formatINR(startingPrice)}
+                </span>
+                <ArrowRight size={16} aria-hidden="true" />
               </a>
-              <a className="text-link" href="#about">
-                Get to know us <span aria-hidden="true">↗</span>
+              <a className="btn btn-outline" href="#party">
+                Party &amp; Bulk Orders
               </a>
             </div>
-            <p className="hours-note">
-              Please note: We close at {closingFormatted}, so place your order
-              before then.
+            <p className="hours-pill">
+              <span className="status-dot" aria-hidden="true" />
+              <Clock size={14} aria-hidden="true" />
+              <span>
+                Freshly cooked daily · Open till {closingFormatted}
+              </span>
             </p>
             {!orderingOpen ? (
               <p className="pause-banner" role="alert">
@@ -405,105 +524,79 @@ export function ClassicStorefront({
                     "Ordering is temporarily paused — sold out for today."}
               </p>
             ) : null}
-            <div className="hero-note">
-              <span className="note-icon" aria-hidden="true">
-                ✦
-              </span>
-              <p>
-                <b>Special chicken biriyani</b>
-                <br />
-                Freshly prepared, from ₹120
-              </p>
-            </div>
+            <ul className="hero-highlights" aria-label="Store highlights">
+              <li>
+                <Flame size={15} aria-hidden="true" />
+                <span>100% Fresh Daily</span>
+              </li>
+              <li>
+                <UtensilsCrossed size={15} aria-hidden="true" />
+                <span>Home Delivery &amp; Pickup</span>
+              </li>
+              <li>
+                <CheckCircle2 size={15} aria-hidden="true" />
+                <span>Raita &amp; Curry Included</span>
+              </li>
+            </ul>
           </div>
 
-          <div className="hero-visual">
-            <div className="hero-photo">
-              <img
-                src="/assets/images/closeup.jpg"
-                alt="Chankile Biriyani — generous serving of authentic Kerala-style chicken biriyani"
-                fetchPriority="high"
-              />
-              <div className="photo-caption">
-                <span>Our signature plate</span>
-                <b>Full of flavour. Made to share.</b>
-              </div>
-            </div>
-            <div className="founder-card">
-              <img
-                src="/assets/images/owner-cutout.png"
-                alt="Illustrated portrait of the Chankile Biriyani founder"
-                fetchPriority="low"
-              />
-              <p>
-                <span>Meet the founder</span>
-                <b>Made with heart</b>
-              </p>
-            </div>
+          <div className="hero-stage">
+            <div className="hero-halo" aria-hidden="true" />
+            <img
+              className="hero-cutout-img"
+              src="/assets/images/biriyani-cutout.png"
+              alt="Chankile Biriyani — Special Kerala Chicken Biriyani plate"
+              fetchPriority="high"
+            />
             <div className="price-stamp">
-              <small>Starting at</small>
-              <b>₹120</b>
+              <small>Only</small>
+              <b>{formatINR(startingPrice)}</b>
               <span>per plate</span>
             </div>
-            <div className="hero-leaf leaf-one" aria-hidden="true">
-              ✳
-            </div>
-            <div className="hero-leaf leaf-two" aria-hidden="true">
-              ✦
+            <div className="dish-tag">
+              <span className="dish-tag-dot" aria-hidden="true" />
+              <div>
+                <b>{primaryDish?.nameEn || "Special Chicken Biriyani"}</b>
+                <small lang="ml">
+                  {primaryDish?.nameMl || "സ്പെഷ്യൽ ചിക്കൻ ബിരിയാണി"}
+                </small>
+              </div>
             </div>
           </div>
         </section>
 
         <div className="promise-bar" lang="ml">
           <span>പാർട്ടി ഓർഡറുകൾ സ്വീകരിക്കുന്നതാണ്</span>
-          <i aria-hidden="true">✳</i>
-          <span>Home delivery available</span>
-          <i aria-hidden="true">✳</i>
-          <span>Special chicken biriyani ₹120</span>
+          <Sparkles size={13} aria-hidden="true" />
+          <span>Only Chicken Biriyani — Perfected Daily</span>
+          <Sparkles size={13} aria-hidden="true" />
+          <span>Home Delivery &amp; Pickup</span>
+          <Sparkles size={13} aria-hidden="true" />
+          <span>{formatINR(startingPrice)} per plate</span>
         </div>
 
         <section id="menu" className="content-section menu-section">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">Good food, no fuss</p>
-              <h2>A menu worth gathering for.</h2>
-            </div>
-            <p>Find your favourite, then let us bring the flavour to you.</p>
-          </div>
-          <div className="menu-tools">
-            <label className="search-wrap">
-              <span aria-hidden="true">⌕</span>
-              <input
-                id="search"
-                type="search"
-                placeholder="Find a dish"
-                aria-label="Search dishes"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </label>
-            <label className="select-wrap">
-              <span className="sr">Filter by category</span>
-              <select
-                id="category"
-                aria-label="Category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                {categories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          {isSingleDish && primaryDish ? (
+            <>
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">
+                    <span /> The only dish we make
+                  </p>
+                  <h2>Special Chicken Biriyani.</h2>
+                </div>
+                <p>
+                  Cooked fresh in small batches every day. Served hot with onion
+                  raita &amp; side curry.
+                </p>
+              </div>
 
-          <div id="menuList" className="grid menu-grid">
-            {filteredMenu.length ? (
-              filteredMenu.map((p) => {
+              {(() => {
+                const p = primaryDish;
                 const q = cardQty[p.slug] ?? 1;
                 const unitPrice = p.offerPrice ?? p.price;
+                const hasDiscount =
+                  p.offerPrice !== null && p.offerPrice < p.price;
                 const disabled = !orderingOpen || !p.isAvailable;
                 const step = (n: number) =>
                   setCardQty((prev) => ({
@@ -512,93 +605,285 @@ export function ClassicStorefront({
                   }));
 
                 return (
-                  <article key={p.slug} className="card">
-                    <div className="photo">
-                      {p.imageUrl ? (
+                  <div id="menuList" className="menu-single-wrap">
+                    <article className="biriyani-order-card">
+                      <div className="order-visual">
                         <img
-                          src={p.imageUrl}
-                          alt={p.nameEn}
+                          src="/assets/images/biriyani.jpg"
+                          alt="Chankile Biriyani — steaming Kerala chicken biriyani served with onion raita and curry"
                           loading="lazy"
                         />
-                      ) : null}
-                    </div>
-                    {p.badge ? <strong className="badge">{p.badge}</strong> : null}
-                    <h3>{p.nameEn}</h3>
-                    {p.nameMl ? <p className="name-ml">{p.nameMl}</p> : null}
-                    <p className="desc">{p.description}</p>
-                    <p className="price">{formatINR(unitPrice)} per plate</p>
-                    <div className="row">
-                      <button
-                        type="button"
-                        aria-label="Decrease quantity"
-                        onClick={() => step(-1)}
-                      >
-                        −
-                      </button>
-                      <output>{q}</output>
-                      <button
-                        type="button"
-                        aria-label="Increase quantity"
-                        onClick={() => step(1)}
-                      >
-                        +
-                      </button>
-                      <button
-                        type="button"
-                        className="gold"
-                        disabled={disabled}
-                        onClick={() => {
-                          setQty(p.slug, (cart[p.slug] || 0) + q);
-                          showToast(`Added ${q} × ${p.nameEn}`);
-                        }}
-                      >
-                        {!p.isAvailable
-                          ? "Sold out"
-                          : !orderingOpen
-                            ? "Paused"
-                            : "Add to cart"}
-                      </button>
-                    </div>
-                  </article>
+                        <strong className="badge floating-badge">
+                          {p.isAvailable ? "Fresh Batch Today" : "Sold Out"}
+                        </strong>
+                        <div className="order-visual-caption">
+                          <span>Complete Meal</span>
+                          <b>Served hot with Raita &amp; Curry</b>
+                        </div>
+                      </div>
+
+                      <div className="order-panel">
+                        <p className="spotlight-eyebrow">
+                          Kerala Dum Style · Single-Dish Signature
+                        </p>
+                        <h3>{p.nameEn}</h3>
+                        {p.nameMl ? <p className="name-ml">{p.nameMl}</p> : null}
+                        {p.description ? (
+                          <p className="desc">{p.description}</p>
+                        ) : null}
+
+                        <div className="price-block">
+                          <span className="price-main">
+                            {formatINR(unitPrice)}
+                          </span>
+                          {hasDiscount ? (
+                            <s className="price-strike">{formatINR(p.price)}</s>
+                          ) : null}
+                          <small>per plate</small>
+                        </div>
+
+                        <div className="preset-group">
+                          <span className="preset-label">Quick select plates</span>
+                          <div
+                            className="plate-presets"
+                            role="group"
+                            aria-label="Quick select plate count"
+                          >
+                            {PLATE_PRESETS.map((count) => (
+                              <button
+                                key={count}
+                                type="button"
+                                className={`preset-btn${q === count ? " active" : ""}`}
+                                onClick={() =>
+                                  setCardQty((prev) => ({
+                                    ...prev,
+                                    [p.slug]: count,
+                                  }))
+                                }
+                              >
+                                {count} {count === 1 ? "Plate" : "Plates"}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="order-actions-stack">
+                          <div className="row order-row">
+                            <div
+                              className="qty-stepper"
+                              aria-label={`Quantity for ${p.nameEn}`}
+                            >
+                              <button
+                                type="button"
+                                aria-label="Decrease quantity"
+                                onClick={() => step(-1)}
+                              >
+                                <Minus size={14} aria-hidden="true" />
+                              </button>
+                              <output>{q}</output>
+                              <button
+                                type="button"
+                                aria-label="Increase quantity"
+                                onClick={() => step(1)}
+                              >
+                                <Plus size={14} aria-hidden="true" />
+                              </button>
+                            </div>
+                            <button
+                              type="button"
+                              className="gold"
+                              disabled={disabled}
+                              onClick={() => {
+                                setQty(p.slug, (cart[p.slug] || 0) + q);
+                                showToast(`Added ${q} × ${p.nameEn}`);
+                              }}
+                            >
+                              <ShoppingBag size={15} aria-hidden="true" />
+                              <span>
+                                {!p.isAvailable
+                                  ? "Sold out today"
+                                  : !orderingOpen
+                                    ? "Ordering paused"
+                                    : `Add ${q} ${q === 1 ? "Plate" : "Plates"} — ${formatINR(unitPrice * q)}`}
+                              </span>
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            className="btn order-now-btn"
+                            disabled={disabled}
+                            onClick={() => handleDirectCheckout(p)}
+                          >
+                            <span>Order Now</span>
+                            <ArrowRight size={15} aria-hidden="true" />
+                          </button>
+                        </div>
+
+                        <ul className="order-trust-row" aria-label="Order details">
+                          <li>
+                            <CheckCircle2 size={14} aria-hidden="true" />
+                            <span>Cash on Delivery</span>
+                          </li>
+                          <li>
+                            <CheckCircle2 size={14} aria-hidden="true" />
+                            <span>Delivery or Pickup</span>
+                          </li>
+                          <li>
+                            <CheckCircle2 size={14} aria-hidden="true" />
+                            <span>WhatsApp Confirmation</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </article>
+                  </div>
                 );
-              })
-            ) : (
-              <p>No dishes match. Clear the search to see the menu.</p>
-            )}
-          </div>
+              })()}
+            </>
+          ) : (
+            <>
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">
+                    <span /> Good food, no fuss
+                  </p>
+                  <h2>Our Biriyani Menu.</h2>
+                </div>
+                <p>Choose your plates and confirm easily on WhatsApp.</p>
+              </div>
+
+              <div className="menu-tools">
+                <label className="search-wrap">
+                  <Search size={16} aria-hidden="true" />
+                  <input
+                    id="search"
+                    type="search"
+                    placeholder="Find a dish"
+                    aria-label="Search dishes"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </label>
+                {categories.length > 2 ? (
+                  <div
+                    className="category-pills"
+                    role="tablist"
+                    aria-label="Filter by category"
+                  >
+                    {categories.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        role="tab"
+                        aria-selected={category === c}
+                        className={`cat-pill${category === c ? " active" : ""}`}
+                        onClick={() => setCategory(c)}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+
+              <div id="menuList" className="grid menu-grid">
+                {filteredMenu.length > 0 ? (
+                  filteredMenu.map((p) => {
+                    const unitPrice = p.offerPrice ?? p.price;
+                    const hasDiscount =
+                      p.offerPrice !== null && p.offerPrice < p.price;
+                    return (
+                      <article key={p.slug} className="card">
+                        <div className="photo">
+                          {p.imageUrl ? (
+                            <img src={p.imageUrl} alt={p.nameEn} loading="lazy" />
+                          ) : null}
+                          {p.badge ? (
+                            <strong className="badge floating-badge">
+                              {p.badge}
+                            </strong>
+                          ) : null}
+                        </div>
+                        <div className="card-body">
+                          <h3>{p.nameEn}</h3>
+                          {p.nameMl ? <p className="name-ml">{p.nameMl}</p> : null}
+                          <p className="desc">{p.description}</p>
+                          <div className="card-price-row">
+                            <span className="price">{formatINR(unitPrice)}</span>
+                            {hasDiscount ? (
+                              <s className="price-strike">{formatINR(p.price)}</s>
+                            ) : null}
+                            <small>per plate</small>
+                          </div>
+                          {renderCardOrderControls(p)}
+                        </div>
+                      </article>
+                    );
+                  })
+                ) : (
+                  <p className="empty-menu">
+                    No dishes match. Clear the search to see the menu.
+                  </p>
+                )}
+              </div>
+            </>
+          )}
           <p className="menu-footnote">
-            Have a question or need a larger order?{" "}
-            <a href="#contact">Talk to us</a>.
+            Need 20+ plates for a celebration?{" "}
+            <a href="#party">Book a party order</a>.
           </p>
         </section>
 
-        <section className="quality-strip" aria-label="Our promises">
-          <div>
-            <span className="quality-icon" aria-hidden="true">
-              ⌂
-            </span>
-            <p>
-              <b>Kerala at heart</b>
-              <small>Familiar, soulful flavours</small>
-            </p>
-          </div>
-          <div>
-            <span className="quality-icon" aria-hidden="true">
-              ✳
-            </span>
-            <p>
-              <b>Freshly prepared</b>
-              <small>Made with care for every order</small>
-            </p>
-          </div>
-          <div>
-            <span className="quality-icon" aria-hidden="true">
-              ♡
-            </span>
-            <p>
-              <b>Made for sharing</b>
-              <small>Bring a little joy to the table</small>
-            </p>
+        <section id="craft" className="craft-section">
+          <div className="craft-inner">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">
+                  <span /> Why just one dish?
+                </p>
+                <h2>When you make only one biriyani, every detail matters.</h2>
+              </div>
+              <p>
+                No bloated 50-item menu. Every ounce of care goes into one
+                unforgettable plate.
+              </p>
+            </div>
+
+            <div className="craft-grid">
+              {CRAFT_ITEMS.map(({ icon: Icon, title, desc }) => (
+                <article key={title} className="craft-card">
+                  <span className="craft-icon" aria-hidden="true">
+                    <Icon size={21} />
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{desc}</p>
+                </article>
+              ))}
+            </div>
+
+            <ol className="steps-strip" aria-label="How to order">
+              <li>
+                <span>01</span>
+                <div>
+                  <h3>Pick your plates</h3>
+                  <p>Choose 1 plate for yourself or 10+ for the whole family.</p>
+                </div>
+              </li>
+              <li>
+                <span>02</span>
+                <div>
+                  <h3>Share address or pickup time</h3>
+                  <p>Tell us where and when you’d like it steaming hot.</p>
+                </div>
+              </li>
+              <li>
+                <span>03</span>
+                <div>
+                  <h3>Confirm on WhatsApp</h3>
+                  <p>Quick reply with availability and final total. Pay on delivery.</p>
+                </div>
+              </li>
+            </ol>
           </div>
         </section>
 
@@ -611,99 +896,57 @@ export function ClassicStorefront({
             />
             <div className="story-image-label">
               <span>From our kitchen</span>
-              <b>With a whole lot of heart.</b>
+              <b>Made with heart.</b>
             </div>
           </div>
           <div className="story-copy">
-            <p className="eyebrow">A taste that feels like home</p>
-            <h2>Good biriyani is always better together.</h2>
+            <p className="eyebrow">
+              <span /> Our story
+            </p>
+            <h2>One kitchen. One recipe. Made like home.</h2>
             <p>
-              At Chankile Biriyani, we believe the best meals are the ones shared.
-              We bring together fragrant rice, warming spices and the flavours we
-              grew up loving to make every plate feel special.
+              Instead of chasing a long menu, we chose to dedicate our entire
+              kitchen to one dish we truly love — authentic Kerala Chicken
+              Biriyani.
             </p>
             <p>
-              Whether it is a quiet meal at home or a table full of family, there is
-              always room for one more.
+              Every morning starts fresh with fragrant rice, whole spices
+              roasted in-house, and slow-cooked chicken prepared the way our
+              families grew up eating it. Whether it is lunch for one or a
+              celebration for a hundred, there is always room for one more
+              plate.
             </p>
             <a className="text-link" href="#party">
-              Make it a celebration <span aria-hidden="true">→</span>
+              Plan a celebration order{" "}
+              <ArrowRight size={15} aria-hidden="true" />
             </a>
           </div>
         </section>
 
-        <section id="gallery" className="content-section gallery-section">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">A feast for the eyes</p>
-              <h2>From our kitchen to your table.</h2>
-            </div>
-            <p>Good food deserves a closer look. Tap a photo to take a peek.</p>
-          </div>
-          <div className="gallery">
-            {GALLERY_PHOTOS.map((photo) => (
-              <button
-                key={photo.src}
-                type="button"
-                className="photo"
-                aria-label={photo.aria}
-                onClick={() => {
-                  setLightboxImg({ src: photo.src, alt: photo.alt });
-                  lightboxRef.current?.showModal();
-                }}
-              >
-                <img src={photo.src} alt={photo.alt} loading="lazy" />
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="content-section order-section">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">Easy as one, two, three</p>
-              <h2>Your next favourite meal is close.</h2>
-            </div>
-          </div>
-          <ol className="steps-grid">
-            <li>
-              <span>01</span>
-              <div>
-                <h3>Choose your favourites</h3>
-                <p>Browse the menu and add a plate (or a few) to your bag.</p>
-              </div>
-            </li>
-            <li>
-              <span>02</span>
-              <div>
-                <h3>Share your details</h3>
-                <p>Tell us where and when you would like your order.</p>
-              </div>
-            </li>
-            <li>
-              <span>03</span>
-              <div>
-                <h3>Confirm on WhatsApp</h3>
-                <p>We will confirm availability and the final amount with you.</p>
-              </div>
-            </li>
-          </ol>
-        </section>
-
         <section id="party" className="party-section">
           <div className="party-intro">
-            <p className="eyebrow">The more, the merrier</p>
-            <h2>Make room for one more at the table.</h2>
-            <p>
-              Birthdays, family get-togethers or just because. Tell us a little
-              about your occasion and we will help you plan the food.
+            <p className="eyebrow">
+              <span /> Party &amp; bulk biriyani orders
             </p>
+            <h2>Ordering for a crowd?</h2>
+            <p>
+              Birthdays, weddings, office lunches, or family get-togethers — we
+              prepare fresh bulk Chicken Biriyani from 20 to 500+ plates.
+            </p>
+            <ul className="party-chips" aria-label="Party order highlights">
+              <li>20 to 500+ Plates</li>
+              <li>Custom Spice Level</li>
+              <li>On-Time Delivery</li>
+            </ul>
             <div className="party-aside">
-              <span aria-hidden="true">✦</span>
+              <span aria-hidden="true">
+                <Sparkles size={16} />
+              </span>
               <p>
-                <b>Planning for a crowd?</b>
+                <b>Need a quote for your event?</b>
                 <br />
-                Share your guest count and we will take it from there.
+                Share your date and estimated plates — we will confirm pricing
+                directly on WhatsApp.
               </p>
             </div>
           </div>
@@ -760,50 +1003,58 @@ export function ClassicStorefront({
               </label>
             </div>
             <button className="btn btn-primary" type="submit">
-              Enquire about a party order <span aria-hidden="true">→</span>
+              <span>Enquire about a party order</span>
+              <ArrowRight size={16} aria-hidden="true" />
             </button>
-            <small>We will confirm availability and pricing with you directly.</small>
+            <small>
+              We will confirm availability and pricing with you directly.
+            </small>
           </form>
-        </section>
-
-        <section className="reviews-section">
-          <p className="eyebrow">Kind words</p>
-          <h2>Good food makes good memories.</h2>
-          <p>
-            We are always happy to hear from you. Enjoyed your meal?{" "}
-            <a
-              href={`https://wa.me/${settings.whatsappNumber}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Send us a note on WhatsApp
-            </a>
-            .
-          </p>
         </section>
 
         <section id="contact" className="content-section contact-section">
           <div className="contact-copy">
-            <p className="eyebrow">We are just a message away</p>
-            <h2>Let’s get something delicious started.</h2>
+            <p className="eyebrow">
+              <span /> We are just a message away
+            </p>
+            <h2>Questions about delivery or today’s batch?</h2>
             <p>
-              Questions about the menu, delivery or a gathering? Get in touch and
-              we will be glad to help.
+              Call us or drop a message on WhatsApp for quick help with your
+              order, delivery area, or bulk bookings.
             </p>
             <div className="contact-links">
-              <a href={`tel:${phoneDigits}`}>
-                <span aria-hidden="true">↗</span>
-                <small>Call us</small>
-                <b>{settings.phone}</b>
+              <a className="contact-pill" href={`tel:${phoneDigits}`}>
+                <span className="contact-pill-icon" aria-hidden="true">
+                  <Phone size={18} />
+                </span>
+                <div>
+                  <small>Call us</small>
+                  <b>{settings.phone}</b>
+                </div>
+                <ArrowUpRight
+                  size={16}
+                  className="contact-pill-arrow"
+                  aria-hidden="true"
+                />
               </a>
               <a
+                className="contact-pill whatsapp-pill"
                 href={`https://wa.me/${settings.whatsappNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span aria-hidden="true">↗</span>
-                <small>WhatsApp</small>
-                <b>+{settings.whatsappNumber.replace(/^91/, "91 ")}</b>
+                <span className="contact-pill-icon" aria-hidden="true">
+                  <MessageCircle size={18} />
+                </span>
+                <div>
+                  <small>WhatsApp</small>
+                  <b>+{settings.whatsappNumber.replace(/^91/, "91 ")}</b>
+                </div>
+                <ArrowUpRight
+                  size={16}
+                  className="contact-pill-arrow"
+                  aria-hidden="true"
+                />
               </a>
             </div>
           </div>
@@ -827,7 +1078,8 @@ export function ClassicStorefront({
                 <textarea name="Message" rows={4} required />
               </label>
               <button className="btn btn-primary" type="submit">
-                Send on WhatsApp <span aria-hidden="true">→</span>
+                <span>Send on WhatsApp</span>
+                <ArrowRight size={16} aria-hidden="true" />
               </button>
             </form>
             <div id="map" className="map-panel">
@@ -853,7 +1105,7 @@ export function ClassicStorefront({
             <small lang="ml">{settings.businessNameMl}</small>
           </span>
         </a>
-        <p>Kerala flavours. Made to be shared.</p>
+        <p>One dish. Pure Kerala flavour.</p>
         <p id="social" className="social-links">
           {socialEntries.map(([name, url]) => (
             <a key={name} href={url} target="_blank" rel="noopener noreferrer">
@@ -866,7 +1118,9 @@ export function ClassicStorefront({
             © <span id="year">{new Date().getFullYear()}</span>{" "}
             {settings.businessName}
           </span>
-          <a href="#home">Back to top ↑</a>
+          <a href="#home">
+            Back to top <ArrowUp size={13} aria-hidden="true" />
+          </a>
         </div>
       </footer>
 
@@ -878,16 +1132,14 @@ export function ClassicStorefront({
           aria-label="Back to top"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
-          ↑
+          <ArrowUp size={19} aria-hidden="true" />
         </button>
         <a
           className="call"
           href={`tel:${phoneDigits}`}
           aria-label={`Call ${settings.phone}`}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M5.2 3.8h3.1l1.4 4.1-1.9 1.4a15.4 15.4 0 0 0 6.9 6.9l1.4-1.9 4.1 1.4v3.1c0 1.1-.9 2-2 2A15.2 15.2 0 0 1 3.2 5.8c0-1.1.9-2 2-2z" />
-          </svg>
+          <Phone size={19} aria-hidden="true" />
         </a>
         <a
           className="whatsapp"
@@ -904,10 +1156,14 @@ export function ClassicStorefront({
       </div>
 
       {cartCount > 0 ? (
-        <div className="mobile-bag-bar" role="region" aria-label="Shopping bag summary">
+        <div
+          className="mobile-bag-bar"
+          role="region"
+          aria-label="Shopping bag summary"
+        >
           <div>
             <b>
-              {cartCount} {cartCount === 1 ? "item" : "items"}
+              {cartCount} {cartCount === 1 ? "plate" : "plates"}
             </b>
             <span>{formatINR(cartTotals.subtotal)}</span>
           </div>
@@ -936,50 +1192,70 @@ export function ClassicStorefront({
             <>
               {cartTotals.items.map((i) => (
                 <div key={i.slug} className="item">
-                  <b>{i.nameEn}</b>
-                  <p>
-                    {formatINR(i.unitPrice)} × {i.qty} = {formatINR(i.line)}
-                  </p>
-                  <div className="row">
-                    <button
-                      type="button"
-                      onClick={() => setQty(i.slug, i.qty - 1)}
-                    >
-                      −
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setQty(i.slug, i.qty + 1)}
-                    >
-                      +
-                    </button>
-                    <button type="button" onClick={() => setQty(i.slug, 0)}>
-                      Remove
-                    </button>
+                  {i.imageUrl ? (
+                    <img
+                      className="item-thumb"
+                      src={i.imageUrl}
+                      alt={i.nameEn}
+                    />
+                  ) : null}
+                  <div className="item-info">
+                    <b>{i.nameEn}</b>
+                    <p>
+                      {formatINR(i.unitPrice)} × {i.qty} = {formatINR(i.line)}
+                    </p>
+                    <div className="row">
+                      <button
+                        type="button"
+                        aria-label={`Decrease ${i.nameEn} quantity`}
+                        onClick={() => setQty(i.slug, i.qty - 1)}
+                      >
+                        <Minus size={13} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Increase ${i.nameEn} quantity`}
+                        onClick={() => setQty(i.slug, i.qty + 1)}
+                      >
+                        <Plus size={13} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className="item-remove"
+                        onClick={() => setQty(i.slug, 0)}
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
-              <p className="row between">
-                <span>Subtotal</span>
-                <b>{formatINR(cartTotals.subtotal)}</b>
-              </p>
-              <p className="row between">
-                <span>Delivery</span>
-                <b>{deliveryLabel(cartTotals.delivery)}</b>
-              </p>
-              {cartTotals.extra > 0 ? (
+              <div className="cart-summary">
                 <p className="row between">
-                  <span>Additional charges</span>
-                  <b>{formatINR(cartTotals.extra)}</b>
+                  <span>Subtotal</span>
+                  <b>{formatINR(cartTotals.subtotal)}</b>
                 </p>
-              ) : null}
-              <p className="row between">
-                <span>Total</span>
-                <b>{totalLabel(cartTotals)}</b>
-              </p>
+                <p className="row between">
+                  <span>Delivery</span>
+                  <b>{deliveryLabel(cartTotals.delivery)}</b>
+                </p>
+                {cartTotals.extra > 0 ? (
+                  <p className="row between">
+                    <span>Additional charges</span>
+                    <b>{formatINR(cartTotals.extra)}</b>
+                  </p>
+                ) : null}
+                <p className="row between cart-total">
+                  <span>Total</span>
+                  <b>{totalLabel(cartTotals)}</b>
+                </p>
+              </div>
             </>
           ) : (
-            <p>Your cart is empty. Add a plate of biriyani to get started.</p>
+            <p className="cart-empty">
+              Your bag is empty. Add a plate of Special Chicken Biriyani to get
+              started.
+            </p>
           )}
         </div>
         <button
@@ -994,7 +1270,8 @@ export function ClassicStorefront({
             checkoutDialogRef.current?.showModal();
           }}
         >
-          Continue to checkout
+          <span>Continue to checkout</span>
+          <ArrowRight size={16} aria-hidden="true" />
         </button>
         {toastInDialog === "cart" ? toastElement : null}
       </dialog>
@@ -1008,6 +1285,18 @@ export function ClassicStorefront({
           Close
         </button>
         <h2>Almost there</h2>
+        {!reviewStep && checkoutTotals.items.length > 0 ? (
+          <div className="checkout-summary-bar">
+            <span>
+              {checkoutTotals.items.reduce((s, i) => s + i.qty, 0)}{" "}
+              {checkoutTotals.items.reduce((s, i) => s + i.qty, 0) === 1
+                ? "plate"
+                : "plates"}{" "}
+              · {checkoutTotals.items.map((i) => i.nameEn).join(", ")}
+            </span>
+            <b>{formatINR(checkoutTotals.subtotal)}</b>
+          </div>
+        ) : null}
         <form
           id="orderForm"
           noValidate
@@ -1103,7 +1392,8 @@ export function ClassicStorefront({
             <textarea name="extraReq" />
           </label>
           <button className="btn btn-primary" type="submit">
-            Review order
+            <span>Review order</span>
+            <ArrowRight size={16} aria-hidden="true" />
           </button>
         </form>
 
@@ -1140,19 +1430,6 @@ export function ClassicStorefront({
           </div>
         </div>
         {toastInDialog === "checkout" ? toastElement : null}
-      </dialog>
-
-      <dialog id="lightbox" className="lightbox" ref={lightboxRef}>
-        <button
-          type="button"
-          className="dialog-close"
-          onClick={() => lightboxRef.current?.close()}
-        >
-          Close
-        </button>
-        {lightboxImg.src ? (
-          <img id="big" src={lightboxImg.src} alt={lightboxImg.alt} />
-        ) : null}
       </dialog>
     </div>
   );

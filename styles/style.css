@@ -105,7 +105,7 @@ h1 em { color: #bd5a25; font-weight: 600; }
 .search-wrap input:focus-visible, .select-wrap select:focus-visible { outline: 0; }
 .select-wrap { padding: 0 16px; }
 .select-wrap select { cursor: pointer; }
-.menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 20px; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 380px)); justify-content: center; gap: 20px; }
 .card { overflow: hidden; padding: 12px 12px 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); transition: transform .24s ease, box-shadow .24s ease; }
 .card:hover { transform: translateY(-5px); box-shadow: 0 16px 38px #3e1a1012; }
 .card .photo { overflow: hidden; aspect-ratio: 1.56; margin-bottom: 17px; border-radius: 9px; background: #e5dece; }

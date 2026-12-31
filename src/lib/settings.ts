@@ -44,9 +44,9 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSiteSettings = {
   orderingPaused: false,
   pauseReason: null,
   maintenanceMode: false,
-  heroHeading: "A little more joy in every bite.",
+  heroHeading: "One dish. Pure Kerala Chicken Biriyani.",
   heroSubheading:
-    "Fragrant rice, slow-cooked spices and the kind of comfort that brings everyone to the table.",
+    "We make just one thing — authentic Kerala-style Special Chicken Biriyani — cooked fresh every day for home delivery, pickup, and celebrations.",
   announcementText:
     "പാർട്ടി ഓർഡറുകൾ സ്വീകരിക്കുന്നതാണ് • Freshly prepared daily until 6:00 PM",
   socialLinks: { Instagram: "", Facebook: "" },
