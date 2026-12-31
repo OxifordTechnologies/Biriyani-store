@@ -455,7 +455,7 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
                       <Icon className="h-5 w-5" />
                     </span>
                   </div>
-                  <p className={`mt-3 truncate font-serif text-2xl font-bold tracking-tight tabular-nums sm:mt-4 sm:text-[2.1rem] ${card.valueClass}`}>
+                  <p className={`mt-3 truncate font-sans text-2xl font-bold tracking-tight tabular-nums sm:mt-4 sm:text-[2.1rem] ${card.valueClass}`}>
                     {card.value}
                   </p>
                   <p className={`mt-1.5 text-[11.5px] font-medium leading-snug sm:text-xs ${card.subClass}`}>
@@ -481,7 +481,7 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
                     </p>
                     <Icon className={`h-4 w-4 shrink-0 ${card.accent}`} />
                   </div>
-                  <p className="mt-2 truncate font-serif text-xl font-bold text-[#1f1512] tabular-nums sm:mt-3 sm:text-2xl">
+                  <p className="mt-2 truncate font-sans text-xl font-bold text-[#1f1512] tabular-nums sm:mt-3 sm:text-2xl">
                     {card.value}
                   </p>
                   <p className="mt-1 text-[11.5px] leading-snug text-[#6a594e]">{card.sub}</p>
@@ -689,7 +689,7 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
                           <p className="text-[11px] text-muted">
                             {lang === "ml" ? "ശരാശരി ഓർഡർ" : "Avg. Order Value"}
                           </p>
-                          <p className="mt-1 font-serif text-lg font-bold text-ivory">
+                          <p className="mt-1 font-sans text-lg font-bold tabular-nums text-ivory">
                             {formatINR(avgOrder)}
                           </p>
                         </div>
@@ -697,7 +697,7 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
                           <p className="text-[11px] text-muted">
                             {lang === "ml" ? "കുറവുള്ള സ്റ്റോക്ക്" : "Low Stock Items"}
                           </p>
-                          <p className="mt-1 font-serif text-lg font-bold text-ivory">
+                          <p className="mt-1 font-sans text-lg font-bold tabular-nums text-ivory">
                             {data?.kpis.lowStockCount ?? 0}
                           </p>
                         </div>

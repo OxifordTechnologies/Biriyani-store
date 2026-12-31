@@ -194,13 +194,18 @@ export function CustomerAccountModal({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          mobile: loginMobile.trim(),
+          identifier: loginMobile.trim(),
           password: loginPassword,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data?.error || "Login failed.");
+      }
+      if (data.adminRedirect) {
+        onClose();
+        window.location.href = data.adminRedirect;
+        return;
       }
       onAuthChange(data.customer);
       setAccountTab("orders");
@@ -401,12 +406,11 @@ export function CustomerAccountModal({
               {authTab === "login" ? (
                 <form className="customer-form" onSubmit={handleLogin}>
                   <label>
-                    Mobile Number *
+                    Mobile Number or Email *
                     <input
-                      type="tel"
-                      inputMode="numeric"
-                      autoComplete="tel"
-                      placeholder="10-digit mobile number"
+                      type="text"
+                      autoComplete="username"
+                      placeholder="10-digit mobile or email"
                       value={loginMobile}
                       onChange={(e) => setLoginMobile(e.target.value)}
                       required

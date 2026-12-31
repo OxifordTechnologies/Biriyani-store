@@ -35,7 +35,138 @@ interface BiriyaniChankBotProps {
   onAddToCart: (slug: string, qty: number) => void;
 }
 
-const BOT_AVATAR_SRC = "/assets/images/chank-bot-avatar.jpg";
+function CuteChefBotAvatar({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <radialGradient id="botBg" cx="35%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#fff3d6" />
+          <stop offset="55%" stopColor="#f3c778" />
+          <stop offset="100%" stopColor="#c97d28" />
+        </radialGradient>
+        <linearGradient id="botShell" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="70%" stopColor="#f6eee4" />
+          <stop offset="100%" stopColor="#dfd1c2" />
+        </linearGradient>
+        <linearGradient id="botVisor" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#2e2320" />
+          <stop offset="100%" stopColor="#140e0d" />
+        </linearGradient>
+        <linearGradient id="botHat" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#efe6da" />
+        </linearGradient>
+      </defs>
+
+      {/* Tuckable outer limbs, belly & hat (tuck inside during jump-spin) */}
+      <g className="cute-bot-limbs">
+        {/* Cute chubby rounded body */}
+        <path
+          d="M36 92 C36 80, 84 80, 84 92 C86 106, 76 115, 60 115 C44 115, 34 106, 36 92 Z"
+          fill="url(#botShell)"
+        />
+        {/* Crimson chef scarf / collar */}
+        <path
+          d="M42 90 Q60 99 78 90 L75 99 Q60 107 45 99 Z"
+          fill="#9b241d"
+        />
+        <circle cx="60" cy="96" r="4.5" fill="#f5c54e" />
+
+        {/* Cute waving little hand */}
+        <g className="cute-bot-hand">
+          <ellipse cx="26" cy="88" rx="8" ry="10" fill="url(#botShell)" transform="rotate(-22 26 88)" />
+          <circle cx="25" cy="87" r="3" fill="#f5c54e" opacity="0.6" />
+        </g>
+        <ellipse cx="94" cy="95" rx="7" ry="9" fill="url(#botShell)" transform="rotate(18 94 95)" />
+
+        {/* Ear pods */}
+        <rect x="19" y="54" width="10" height="20" rx="5" fill="#9b241d" />
+        <rect x="21" y="58" width="4" height="12" rx="2" fill="#f5c54e" />
+        <rect x="91" y="54" width="10" height="20" rx="5" fill="#9b241d" />
+        <rect x="95" y="58" width="4" height="12" rx="2" fill="#f5c54e" />
+      </g>
+
+      {/* Chibi Head */}
+      <rect
+        x="24"
+        y="34"
+        width="72"
+        height="56"
+        rx="26"
+        fill="url(#botShell)"
+      />
+      {/* Green online light fixed on the robot's head */}
+      <circle
+        cx="89"
+        cy="41"
+        r="6.2"
+        fill="#1ed760"
+        stroke="#16100e"
+        strokeWidth="2.4"
+      />
+
+      {/* Glossy dark visor */}
+      <rect
+        x="32"
+        y="43"
+        width="56"
+        height="38"
+        rx="17"
+        fill="url(#botVisor)"
+      />
+      {/* Visor glass highlight */}
+      <path
+        d="M40 47 Q60 44 80 47"
+        stroke="rgba(255,255,255,0.22)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        fill="none"
+      />
+
+      {/* Big cute sparkling eyes */}
+      <g className="cute-bot-eyes">
+        <circle cx="47" cy="60" r="6.2" fill="#ffd97d" />
+        <circle cx="45" cy="58" r="2.2" fill="#ffffff" />
+        <circle cx="49" cy="62" r="1" fill="#ffffff" />
+
+        <circle cx="73" cy="60" r="6.2" fill="#ffd97d" />
+        <circle cx="71" cy="58" r="2.2" fill="#ffffff" />
+        <circle cx="75" cy="62" r="1" fill="#ffffff" />
+      </g>
+
+      {/* Rosy cheeks */}
+      <ellipse cx="39" cy="69" rx="4.2" ry="2.4" fill="#ff7b7b" opacity="0.72" />
+      <ellipse cx="81" cy="69" rx="4.2" ry="2.4" fill="#ff7b7b" opacity="0.72" />
+
+      {/* Cute happy smile */}
+      <path
+        d="M54 68 Q60 74 66 68"
+        stroke="#ffd97d"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        fill="none"
+      />
+
+      {/* Puffy Chef Hat (also tucks in during spin) */}
+      <g className="cute-bot-hat cute-bot-limbs">
+        <path
+          d="M39 34 C33 25, 41 14, 51 16 C55 9, 65 9, 69 16 C79 14, 87 25, 81 34 Z"
+          fill="url(#botHat)"
+          stroke="#e5d7c6"
+          strokeWidth="1.2"
+        />
+        <rect x="39" y="31" width="42" height="7" rx="3" fill="#ffffff" stroke="#e5d7c6" strokeWidth="1" />
+        <rect x="40" y="34" width="40" height="2.6" rx="1.3" fill="#d99335" />
+      </g>
+    </svg>
+  );
+}
 
 const NUDGE_MESSAGES = [
   {
@@ -113,8 +244,6 @@ export function BiriyaniChankBot({
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cycleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const phoneDigits = settings.phone.replace(/\s+/g, "");
-
   // Manage periodic nudge bubble
   useEffect(() => {
     if (isOpen) {
@@ -142,7 +271,7 @@ export function BiriyaniChankBot({
     };
 
     const initialWait =
-      dismissedUntil > Date.now() ? dismissedUntil - Date.now() + 500 : 2800;
+      dismissedUntil > Date.now() ? dismissedUntil - Date.now() + 500 : 30000;
     scheduleNext(initialWait);
 
     return () => {
@@ -299,7 +428,7 @@ export function BiriyaniChankBot({
           <div className="bot-header">
             <div className="bot-header-id">
               <div className="bot-avatar">
-                <img src={BOT_AVATAR_SRC} alt="Biriyani Chank Bot mascot" />
+                <CuteChefBotAvatar className="w-full h-full" />
                 <span className="bot-avatar-dot" aria-hidden="true" />
               </div>
               <div>
@@ -362,12 +491,7 @@ export function BiriyaniChankBot({
                 className={`bot-msg-row ${msg.role === "user" ? "is-user" : "is-bot"}`}
               >
                 {msg.role === "assistant" ? (
-                  <img
-                    className="bot-mini-avatar"
-                    src={BOT_AVATAR_SRC}
-                    alt=""
-                    aria-hidden="true"
-                  />
+                  <CuteChefBotAvatar className="bot-mini-avatar" />
                 ) : null}
                 <div className="bot-bubble">
                   <p>{msg.content}</p>
@@ -398,12 +522,7 @@ export function BiriyaniChankBot({
 
             {sending ? (
               <div className="bot-msg-row is-bot">
-                <img
-                  className="bot-mini-avatar"
-                  src={BOT_AVATAR_SRC}
-                  alt=""
-                  aria-hidden="true"
-                />
+                <CuteChefBotAvatar className="bot-mini-avatar" />
                 <div className="bot-bubble bot-typing" aria-label="Typing">
                   <span />
                   <span />
@@ -476,31 +595,6 @@ export function BiriyaniChankBot({
           </button>
         ) : null}
 
-        <div className="float-contact-pill" aria-label="Quick contact">
-          <a
-            className="float-icon-btn call"
-            href={`tel:${phoneDigits}`}
-            aria-label={`Call ${settings.phone}`}
-            title={`Call ${settings.phone}`}
-          >
-            <Phone size={18} aria-hidden="true" />
-          </a>
-          <span className="float-pill-divider" aria-hidden="true" />
-          <a
-            className="float-icon-btn whatsapp"
-            href={`https://wa.me/${settings.whatsappNumber}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`WhatsApp +${settings.whatsappNumber}`}
-            title="Chat on WhatsApp"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M20.2 11.6a8.1 8.1 0 0 1-11.9 7.1L4 20l1.3-4.1a8.1 8.1 0 1 1 14.9-4.3z" />
-              <path d="M8.2 8.3c.2-.4.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.3.1.5-.1.7l-.5.6c-.2.2-.2.4-.1.6.5 1 1.3 1.7 2.3 2.2.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5v.6c0 .3-.2.6-.5.7-.7.3-1.5.3-2.3.1-1.2-.3-2.5-1.1-3.6-2.1-1.1-1.1-1.8-2.3-2.1-3.5-.2-.7-.2-1.3.1-1.8z" />
-            </svg>
-          </a>
-        </div>
-
         <div className="bot-launcher-wrap">
           {nudgeVisible && !isOpen ? (
             <div
@@ -542,13 +636,7 @@ export function BiriyaniChankBot({
               <X size={24} aria-hidden="true" />
             ) : (
               <>
-                <span className="bot-launcher-ring" aria-hidden="true" />
-                <img
-                  className="bot-launcher-img"
-                  src={BOT_AVATAR_SRC}
-                  alt="Biriyani Chank Bot"
-                />
-                <span className="bot-online-dot" aria-hidden="true" />
+                <CuteChefBotAvatar className="bot-launcher-img" />
               </>
             )}
           </button>

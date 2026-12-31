@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Minus, Plus, RotateCcw } from "lucide-react";
+import { Minus, Plus, RotateCcw, Sparkles } from "lucide-react";
 import { formatINR } from "@/lib/format";
 import type { PublicMenuItem, PublicSiteSettings } from "@/lib/settings";
 
@@ -198,17 +198,17 @@ export function CinematicBiriyaniHero({
 
       {/* Left editorial copy column (reveals cleanly after assembly completes) */}
       <div className="cine-copy">
+        <p className="cine-eyebrow">
+          <Sparkles size={13} aria-hidden="true" />
+          <span>Chankile Biriyani · Kerala’s One-Dish Kitchen</span>
+        </p>
         <h1 className="cine-title">
-          Special
-          <br />
-          Chicken
-          <br />
-          Biriyani
+          One dish. Pure <em>Kerala</em> Chicken Biriyani.
         </h1>
         <p className="cine-desc">
-          Fragrant Kerala rice. Slow-cooked spiced chicken.
-          <br />
-          Onion raita &amp; curry.
+          We make just one thing — authentic Kerala-style Special Chicken
+          Biriyani — cooked fresh every day with fragrant rice, slow-cooked
+          spiced chicken, onion raita &amp; curry.
         </p>
         <p className="cine-ml" lang="ml">
           {primaryDish?.nameMl || "സ്പെഷ്യൽ ചിക്കൻ ബിരിയാണി"} · Fresh daily till{" "}

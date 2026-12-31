@@ -11,8 +11,7 @@ export const SEO_DEFAULTS = {
   siteName: "Chankile Biriyani",
   siteNameMl: "ചങ്കിലെ ബിരിയാണി",
   alternateNames: ["ചങ്കിലെ ബിരിയാണി", "Chankile Biryani"],
-  title:
-    "Chankile Biriyani (ചങ്കിലെ ബിരിയാണി) | Authentic Kerala Chicken Biriyani",
+  title: "Chankile Biriyani",
   description:
     "Order authentic Kerala-style chicken biriyani from Chankile Biriyani (ചങ്കിലെ ബിരിയാണി), starting at ₹120. Freshly prepared daily for home delivery, takeaway, and party orders.",
   keywords: [

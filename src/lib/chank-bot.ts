@@ -306,6 +306,111 @@ export function generateChankBotReply(
   const qty = extractPlateCount(message);
   const isPureNumber = /^\s*\d{1,3}\s*$/.test(message);
 
+  // Team / Founders: Shijina & Vasukka
+  const shijinaMatch = hasAny(message, [
+    "shijina",
+    "shijin",
+    "chef",
+    "founder",
+    "owner",
+    "ഷിജിന",
+    "ഷെഫ്",
+    "ഫൗണ്ടർ",
+  ]);
+  const vasukkaMatch = hasAny(message, [
+    "vasukka",
+    "vasu",
+    "co-founder",
+    "cofounder",
+    "co founder",
+    "വാസുക്ക",
+    "വാസു",
+    "കോ ഫൗണ്ടർ",
+  ]);
+
+  if (shijinaMatch && vasukkaMatch) {
+    return {
+      reply:
+        lang === "ml"
+          ? "**ഷിജിന** ചങ്കിലെ ബിരിയാണിയുടെ **ചെഫും സ്ഥാപകയും (Chef & Founder)** ആണ്. **വാസുക്ക** ഞങ്ങളുടെ **സഹസ്ഥാപകൻ (Co-Founder)** ആണ്!"
+          : lang === "manglish"
+            ? "**Shijina** aanu Chankile Biriyani-yude **Chef & Founder of the organization**! **Vasukka** njangalude **Co-Founder** aanu."
+            : "**Shijina** is the **Chef & Founder** of Chankile Biriyani, and **Vasukka** is our **Co-Founder**!",
+      lang,
+      actions: [
+        { type: "scroll", label: "Our Story", target: "#about" },
+        { type: "scroll", label: "Order Biriyani", target: "#menu" },
+      ],
+      suggestions: ["Price?", "Order 1 plate", "Delivery available?"],
+    };
+  }
+
+  if (shijinaMatch) {
+    return {
+      reply:
+        lang === "ml"
+          ? "**ഷിജിന** ചങ്കിലെ ബിരിയാണിയുടെ **ചെഫും സ്ഥാപകയുമാണ് (Chef & Founder of the organization)**. ഞങ്ങളുടെ സ്പെഷ്യൽ കേരള ചിക്കൻ ബിരിയാണിയുടെ രുചിക്കൂട്ടിന് പിന്നിൽ ഷിജിനയാണ്!"
+          : lang === "manglish"
+            ? "**Shijina** aanu Chankile Biriyani-yude **Chef & Founder of the organization**! Njangalude authentic Kerala Chicken Biriyani recipe-kku pinnil Shijina aanu."
+            : "**Shijina** is the **Chef & Founder** of Chankile Biriyani — the heart and culinary mind behind our authentic Kerala-style Special Chicken Biriyani!",
+      lang,
+      actions: [
+        { type: "scroll", label: "Our Story", target: "#about" },
+        { type: "scroll", label: "Order Now", target: "#menu" },
+      ],
+      suggestions: ["Price?", "Order 1 plate", "Party orders?"],
+    };
+  }
+
+  if (vasukkaMatch) {
+    return {
+      reply:
+        lang === "ml"
+          ? "**വാസുക്ക** ചങ്കിലെ ബിരിയാണിയുടെ **സഹസ്ഥാപകനാണ് (Co-Founder)**. ഞങ്ങളുടെ അടുക്കളയുടെയും സേവനത്തിന്റെയും പ്രധാന ശക്തി വാസുക്കയാണ്!"
+          : lang === "manglish"
+            ? "**Vasukka** aanu Chankile Biriyani-yude **Co-Founder**! Njangalude kitchen-um service-um munnot kondupovanathil Vasukka aanu mukhya shakti."
+            : "**Vasukka** is the **Co-Founder** of Chankile Biriyani, helping bring our freshly cooked Kerala Chicken Biriyani to every customer!",
+      lang,
+      actions: [
+        { type: "scroll", label: "Our Story", target: "#about" },
+        { type: "scroll", label: "Order Now", target: "#menu" },
+      ],
+      suggestions: ["Price?", "Order 1 plate", "Party orders?"],
+    };
+  }
+
+  if (
+    hasAny(message, ["review", "reviews", "rating", "feedback", "റിവ്യൂ", "റേറ്റിംഗ്"])
+  ) {
+    return {
+      reply:
+        lang === "ml"
+          ? "കസ്റ്റമർ റിവ്യൂസ് കാണാനും നിങ്ങളുടെ അഭിപ്രായം രേഖപ്പെടുത്താനും താഴെയുള്ള **Customer Reviews** ഭാഗം നോക്കൂ!"
+          : lang === "manglish"
+            ? "Customer reviews kananun ningalude review add cheyyanum thazhe **Customer Reviews** section nokkoo!"
+            : "You can read customer reviews and share your own rating in our **Customer Reviews** section below!",
+      lang,
+      actions: [{ type: "scroll", label: "See Reviews", target: "#reviews" }],
+      suggestions: ["Order 1 plate", "Price?", "Timings?"],
+    };
+  }
+
+  if (
+    hasAny(message, ["login", "account", "register", "signup", "ലോഗിൻ", "അക്കൗണ്ട്"])
+  ) {
+    return {
+      reply:
+        lang === "ml"
+          ? "മുകളിലുള്ള **Login** ബട്ടൺ വഴി ലോഗിൻ ചെയ്യുകയോ പുതിയ അക്കൗണ്ട് തുടങ്ങുകയോ ചെയ്യാം. ലോഗിൻ ഇല്ലാതെയും ഗസ്റ്റ് ആയി ഓർഡർ ചെയ്യാം!"
+          : lang === "manglish"
+            ? "Mukalilulla **Login** button click cheythu login cheyyam, allenkil guest aayum order cheyyam!"
+            : "Tap **Login** in the top bar to sign in with your mobile/email and track orders — or order anytime as a guest!",
+      lang,
+      actions: [{ type: "scroll", label: "Order Now", target: "#menu" }],
+      suggestions: ["Order 1 plate", "Delivery?", "Cash on Delivery?"],
+    };
+  }
+
   const greetingMatch = hasAny(message, [
     "hi",
     "hello",
