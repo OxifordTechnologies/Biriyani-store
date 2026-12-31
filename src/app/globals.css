@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Original Chankile Biriyani warm cream & Kerala maroon palette */
+  --color-obsidian: #fbf5ec;
+  --color-espresso: #fffdf8;
+  --color-spice: #f5ead9;
+  --color-surface: #f3e9dc;
+  --color-surface-elevated: #fff0dd;
+  --color-gold: #942821;
+  --color-gold-soft: #bd5a25;
+  --color-saffron: #e68124;
+  --color-crimson: #942821;
+  --color-ivory: #2c221d;
+  --color-muted: #75685e;
+  --color-border-warm: #e9ded1;
+
+  --font-sans: var(--font-sans), var(--font-ml), "DM Sans", Arial, sans-serif;
+  --font-serif: var(--font-serif), var(--font-ml), "Playfair Display", Georgia, serif;
+  --font-ml: var(--font-ml), "Noto Sans Malayalam", sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #fbf5ec;
+  color: #2c221d;
+  font-family: var(--font-sans);
+}
+
+.font-ml {
+  font-family: var(--font-ml);
+}
+
+.glass-card {
+  background: #fffdf8;
+  border: 1px solid #e9ded1;
+  box-shadow: 0 8px 24px rgba(53, 19, 14, 0.05);
+}
+
+.gold-gradient {
+  background: linear-gradient(135deg, #942821 0%, #5a1718 100%);
+  color: #fffdf8;
+}
+
+@media (max-width: 760px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

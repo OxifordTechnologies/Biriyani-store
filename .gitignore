@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.next-verify/
+.local-pgdata/
+out/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+*.log
+next-env.d.ts
+tsconfig.tsbuildinfo
+.vercel/
