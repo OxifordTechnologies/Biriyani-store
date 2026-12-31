@@ -22,22 +22,22 @@ interface ClassicStorefrontProps {
 const GALLERY_PHOTOS = [
   {
     src: "/assets/images/biriyani.jpg",
-    alt: "Chicken biriyani served with raita and curry",
+    alt: "Chankile Biriyani — chicken biriyani served with raita and curry",
     aria: "View a serving of chicken biriyani",
   },
   {
     src: "/assets/images/closeup.jpg",
-    alt: "Close-up of spiced chicken and fragrant biriyani rice",
+    alt: "Chankile Biriyani — close-up of spiced chicken and fragrant biriyani rice",
     aria: "View chicken biriyani close-up",
   },
   {
     src: "/assets/images/plate.webp",
-    alt: "A plate of Kerala-style chicken biriyani",
+    alt: "Chankile Biriyani — plate of Kerala-style chicken biriyani",
     aria: "View a plate of chicken biriyani",
   },
   {
     src: "/assets/images/serving.jpg",
-    alt: "Freshly served chicken biriyani",
+    alt: "Chankile Biriyani — freshly served chicken biriyani",
     aria: "View freshly served biriyani",
   },
 ];
@@ -381,7 +381,7 @@ export function ClassicStorefront({
         <section id="home" className="hero">
           <div className="hero-copy">
             <p className="eyebrow">
-              <span /> Made with heart in Kerala
+              <span /> Chankile Biriyani · Made with heart in Kerala
             </p>
             <h1>{renderHeroHeading(settings.heroHeading)}</h1>
             <p className="hero-intro">{settings.heroSubheading}</p>
@@ -421,7 +421,7 @@ export function ClassicStorefront({
             <div className="hero-photo">
               <img
                 src="/assets/images/closeup.jpg"
-                alt="A generous serving of Kerala-style chicken biriyani"
+                alt="Chankile Biriyani — generous serving of authentic Kerala-style chicken biriyani"
                 fetchPriority="high"
               />
               <div className="photo-caption">

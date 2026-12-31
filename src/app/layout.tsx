@@ -4,6 +4,7 @@ import {
   Noto_Sans_Malayalam,
   Playfair_Display,
 } from "next/font/google";
+import { getSiteUrl, SEO_DEFAULTS } from "@/lib/seo";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -27,20 +28,67 @@ const malayalam = Noto_Sans_Malayalam({
   display: "swap",
 });
 
+const googleVerification =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://chankilebiriyani.vercel.app",
-  ),
-  title: "Chankile Biriyani | Kerala-style chicken biriyani",
-  description:
-    "Enjoy authentic Kerala-style chicken biriyani from Chankile Biriyani, starting at ₹120. Order for home delivery or your next celebration.",
-  openGraph: {
-    title: "Chankile Biriyani | ചങ്കിലെ ബിരിയാണി",
-    description:
-      "Enjoy authentic Kerala-style chicken biriyani from Chankile Biriyani, starting at ₹120. Order for home delivery or your next celebration.",
-    images: ["/assets/images/closeup.jpg"],
-    type: "website",
+  metadataBase: new URL(getSiteUrl()),
+  applicationName: SEO_DEFAULTS.siteName,
+  title: {
+    default: SEO_DEFAULTS.title,
+    template: "%s | Chankile Biriyani",
   },
+  description: SEO_DEFAULTS.description,
+  keywords: SEO_DEFAULTS.keywords,
+  alternates: {
+    canonical: "/",
+  },
+  category: "food",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  icons: {
+    icon: [
+      { url: "/assets/images/logo.png", type: "image/png" },
+      { url: "/assets/images/logo.webp", type: "image/webp" },
+    ],
+    apple: "/assets/images/logo.png",
+    shortcut: "/assets/images/logo.png",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    alternateLocale: ["ml_IN"],
+    url: "/",
+    siteName: SEO_DEFAULTS.siteName,
+    title: SEO_DEFAULTS.title,
+    description: SEO_DEFAULTS.description,
+    images: [
+      {
+        url: "/assets/images/closeup.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Chankile Biriyani — Authentic Kerala-style chicken biriyani",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SEO_DEFAULTS.title,
+    description: SEO_DEFAULTS.description,
+    images: ["/assets/images/closeup.jpg"],
+  },
+  ...(googleVerification
+    ? { verification: { google: googleVerification } }
+    : {}),
 };
 
 export const viewport: Viewport = {
