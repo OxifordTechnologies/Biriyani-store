@@ -68,7 +68,7 @@ export function CinematicBiriyaniHero({
   onChangeQty,
   onAddToOrder,
 }: CinematicBiriyaniHeroProps) {
-  // 0 = init, 1 = empty bowl, 2 = rice pours in, 3 = chicken lands, 4 = garnishes & side bowls, 5 = copy reveal
+  // 0 = SSR base (copy & final photo visible immediately), 1..5 = 5-stage assembly
   const [stage, setStage] = useState<0 | 1 | 2 | 3 | 4 | 5>(0);
   const [playKey, setPlayKey] = useState(0);
 
@@ -137,7 +137,7 @@ export function CinematicBiriyaniHero({
           fetchPriority="high"
         />
         <img
-          className={`cine-frame frame-final${stage >= 4 ? " active" : ""}`}
+          className={`cine-frame frame-final${stage === 0 || stage >= 4 ? " active" : ""}`}
           src="/assets/images/hero-biriyani-dark.jpg"
           alt="Chankile Biriyani — steaming Special Kerala Chicken Biriyani served with onion raita and curry"
           fetchPriority="high"

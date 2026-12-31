@@ -20,6 +20,7 @@
   --sans: var(--font-sans), var(--font-ml), "DM Sans", Arial, sans-serif;
   --content: 1180px;
   min-height: 100dvh;
+  overflow-x: clip;
   background: var(--cream);
   color: var(--ink);
   font: 16px/1.62 var(--sans);
@@ -3959,8 +3960,9 @@
 }
 
 .classic-storefront .cine-copy > * {
-  opacity: 0;
-  transform: translateY(16px);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.35s ease-out, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .classic-storefront .cine-hero.is-shown .cine-copy > * {
@@ -4192,24 +4194,25 @@
   }
   .classic-storefront .cine-frame {
     top: auto;
-    height: 58%;
-    object-position: 64% 50%;
+    bottom: 0;
+    height: 56%;
+    object-position: 73% 56%;
   }
   .classic-storefront .cine-fx-stage {
     top: auto;
     bottom: 0;
     right: 0;
     width: 100%;
-    height: 58%;
+    height: 56%;
   }
   .classic-storefront .cine-drop-chicken {
-    left: 58%;
-    top: 48%;
+    left: 50%;
+    top: 50%;
     width: min(195px, 48vw);
   }
   .classic-storefront .cine-impact-glow {
-    left: 58%;
-    top: 56%;
+    left: 50%;
+    top: 58%;
     width: 180px;
     height: 80px;
   }
