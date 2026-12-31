@@ -15,9 +15,9 @@
   --color-muted: #75685e;
   --color-border-warm: #e9ded1;
 
-  --font-sans: var(--font-sans), var(--font-ml), "DM Sans", Arial, sans-serif;
-  --font-serif: var(--font-serif), var(--font-ml), "Playfair Display", Georgia, serif;
-  --font-ml: var(--font-ml), "Noto Sans Malayalam", sans-serif;
+  --font-sans: var(--font-dm-sans), var(--font-noto-ml), "DM Sans", "Noto Sans Malayalam", sans-serif;
+  --font-serif: var(--font-playfair), var(--font-noto-ml), "Playfair Display", "Noto Sans Malayalam", Georgia, serif;
+  --font-ml: var(--font-noto-ml), "Noto Sans Malayalam", sans-serif;
 }
 
 :root {
@@ -47,6 +47,23 @@ body {
 .gold-gradient {
   background: linear-gradient(135deg, #942821 0%, #5a1718 100%);
   color: #fffdf8;
+}
+
+[data-admin-lang="ml"] {
+  font-family: var(--font-ml), var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+[data-admin-lang="ml"] * {
+  letter-spacing: 0 !important;
+}
+
+[data-admin-lang="ml"] h1,
+[data-admin-lang="ml"] h2,
+[data-admin-lang="ml"] h3 {
+  font-family: var(--font-ml), var(--font-sans);
+  line-height: 1.38;
 }
 
 @media (max-width: 760px) {

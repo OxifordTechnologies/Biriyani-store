@@ -17,9 +17,11 @@ import {
   Search,
   ShoppingBag,
   Sparkles,
+  User,
   UtensilsCrossed,
   X,
 } from "lucide-react";
+import type { CustomerProfile } from "@/lib/customer-auth";
 import {
   buildWhatsAppUrl,
   formatINR,
@@ -28,6 +30,9 @@ import {
   validIndianPhone,
 } from "@/lib/format";
 import type { PublicMenuItem, PublicSiteSettings } from "@/lib/settings";
+import { BiriyaniChankBot } from "./BiriyaniChankBot";
+import { CinematicBiriyaniHero } from "./CinematicBiriyaniHero";
+import { CustomerAccountModal } from "./CustomerAccountModal";
 import "@/styles/classic-storefront.css";
 
 const LEGACY_CART_KEY = "ksb-cart";
@@ -38,9 +43,6 @@ interface ClassicStorefrontProps {
   menu: PublicMenuItem[];
   orderingOpen: boolean;
 }
-
-const OLD_HERO_SUBHEADING =
-  "Fragrant rice, slow-cooked spices and the kind of comfort that brings everyone to the table.";
 
 const CRAFT_ITEMS = [
   {
@@ -67,29 +69,6 @@ const CRAFT_ITEMS = [
 
 const todayYmd = () => new Date().toLocaleDateString("en-CA");
 
-function renderHeroHeading(heading: string) {
-  const normalized = heading.trim();
-  if (
-    normalized === "A little more joy in every bite." ||
-    normalized === "One dish. Pure Kerala Chicken Biriyani."
-  ) {
-    return (
-      <>
-        One dish. Pure <em>Kerala</em> Chicken Biriyani.
-      </>
-    );
-  }
-  return normalized;
-}
-
-function resolveHeroSubheading(subheading: string) {
-  const normalized = subheading.trim();
-  if (!normalized || normalized === OLD_HERO_SUBHEADING) {
-    return "We make just one thing — authentic Kerala-style Special Chicken Biriyani — cooked fresh every day for home delivery, pickup, and celebrations.";
-  }
-  return normalized;
-}
-
 export function ClassicStorefront({
   settings,
   menu,
@@ -106,7 +85,7 @@ export function ClassicStorefront({
   const [category, setCategory] = useState("All");
   const [navOpen, setNavOpen] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
   const [toastOpen, setToastOpen] = useState(false);
@@ -122,6 +101,39 @@ export function ClassicStorefront({
   const [reviewMessage, setReviewMessage] = useState("");
   const [reviewWaUrl, setReviewWaUrl] = useState("");
   const [minDate, setMinDate] = useState("");
+
+  // Customer account state (optional login)
+  const [customer, setCustomer] = useState<CustomerProfile | null>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [ordersRefreshKey, setOrdersRefreshKey] = useState(0);
+  const [pendingOrderPayload, setPendingOrderPayload] = useState<{
+    orderCode: string;
+    name: string;
+    mobile: string;
+    whatsapp?: string;
+    email?: string;
+    orderType: "Home Delivery" | "Pickup";
+    deliveryAddress?: string;
+    landmark?: string;
+    scheduledDate?: string;
+    scheduledTime?: string;
+    spicePreference?: string;
+    notes?: string;
+    items: { slug: string; quantity: number }[];
+  } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/customer/me", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && "customer" in data) {
+          setCustomer(data.customer ?? null);
+        }
+      })
+      .catch(() => {
+        // Guest mode fallback
+      });
+  }, []);
 
   const showToast = (
     msg: string,
@@ -157,7 +169,7 @@ export function ClassicStorefront({
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(max > 0 ? (window.scrollY / max) * 100 : 0);
-      setScrolled(window.scrollY > 12);
+      setPastHero(window.scrollY > Math.max(window.innerHeight * 0.72, 420));
       setShowTop(window.scrollY >= 600);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -322,6 +334,28 @@ export function ClassicStorefront({
       .join("\n")
       .replace(/\n{3,}/g, "\n\n");
 
+    const deliveryAddress =
+      chosenType === "Home Delivery"
+        ? [d.house, d.street, d.town].filter(Boolean).join(", ") +
+          (d.pin ? ` - ${d.pin}` : "")
+        : undefined;
+
+    setPendingOrderPayload({
+      orderCode: id,
+      name: d.name,
+      mobile: d.mobile,
+      whatsapp: d.wa || undefined,
+      email: d.email || undefined,
+      orderType: chosenType,
+      deliveryAddress,
+      landmark: d.directions || undefined,
+      scheduledDate: d.date || undefined,
+      scheduledTime: d.time || undefined,
+      spicePreference: d.spice || "Normal",
+      notes: [d.notes, d.extraReq].filter(Boolean).join(" | ") || undefined,
+      items: t.items.map((i) => ({ slug: i.slug, quantity: i.qty })),
+    });
+
     setReviewMessage(message);
     setReviewWaUrl(buildWhatsAppUrl(settings.whatsappNumber, message));
     setReviewStep(true);
@@ -435,7 +469,7 @@ export function ClassicStorefront({
       <div className="bg" aria-hidden="true" />
       <div id="progress" style={{ width: `${progress}%` }} aria-hidden="true" />
 
-      <header className={`site-header${scrolled ? " scrolled" : ""}`}>
+      <header className={`site-header${pastHero ? " scrolled" : " over-dark"}`}>
         <a className="logo" href="#home" aria-label="Chankile Biriyani home">
           <img src={settings.logoUrl || "/assets/images/logo.webp"} alt="" />
           <span>
@@ -454,8 +488,38 @@ export function ClassicStorefront({
           <a href="#about">Our Story</a>
           <a href="#party">Party Orders</a>
           <a href="#contact">Contact</a>
+          <button
+            type="button"
+            className="nav-account-btn"
+            onClick={() => {
+              setNavOpen(false);
+              setAccountOpen(true);
+            }}
+          >
+            {customer ? "My Orders & Account" : "Login / Create Account"}
+          </button>
         </nav>
         <div className="header-actions">
+          <button
+            type="button"
+            className={`account-button${customer ? " is-logged-in" : ""}`}
+            onClick={() => setAccountOpen(true)}
+            aria-label={customer ? "Open your account and orders" : "Customer login"}
+          >
+            {customer ? (
+              <>
+                <span className="account-avatar" aria-hidden="true">
+                  {customer.name.trim().charAt(0).toUpperCase() || "C"}
+                </span>
+                <span>{customer.name.trim().split(/\s+/)[0]}</span>
+              </>
+            ) : (
+              <>
+                <User size={15} aria-hidden="true" />
+                <span>Login</span>
+              </>
+            )}
+          </button>
           <button
             type="button"
             className={`cart-button${cartCount > 0 ? " has-items" : ""}`}
@@ -488,82 +552,26 @@ export function ClassicStorefront({
       </header>
 
       <main>
-        <section id="home" className="hero">
-          <div className="hero-copy">
-            <p className="eyebrow eyebrow-pill">
-              <Sparkles size={13} aria-hidden="true" />
-              <span>Chankile Biriyani · Kerala’s One-Dish Kitchen</span>
-            </p>
-            <h1>{renderHeroHeading(settings.heroHeading)}</h1>
-            <p className="hero-intro">
-              {resolveHeroSubheading(settings.heroSubheading)}
-            </p>
-            <div className="hero-actions">
-              <a className="btn btn-primary" href="#menu">
-                <span>
-                  Order Chicken Biriyani — {formatINR(startingPrice)}
-                </span>
-                <ArrowRight size={16} aria-hidden="true" />
-              </a>
-              <a className="btn btn-outline" href="#party">
-                Party &amp; Bulk Orders
-              </a>
-            </div>
-            <p className="hours-pill">
-              <span className="status-dot" aria-hidden="true" />
-              <Clock size={14} aria-hidden="true" />
-              <span>
-                Freshly cooked daily · Open till {closingFormatted}
-              </span>
-            </p>
-            {!orderingOpen ? (
-              <p className="pause-banner" role="alert">
-                {settings.maintenanceMode
-                  ? "We are briefly updating the site. Please call or WhatsApp us to order."
-                  : settings.pauseReason ||
-                    "Ordering is temporarily paused — sold out for today."}
-              </p>
-            ) : null}
-            <ul className="hero-highlights" aria-label="Store highlights">
-              <li>
-                <Flame size={15} aria-hidden="true" />
-                <span>100% Fresh Daily</span>
-              </li>
-              <li>
-                <UtensilsCrossed size={15} aria-hidden="true" />
-                <span>Home Delivery &amp; Pickup</span>
-              </li>
-              <li>
-                <CheckCircle2 size={15} aria-hidden="true" />
-                <span>Raita &amp; Curry Included</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="hero-stage">
-            <div className="hero-halo" aria-hidden="true" />
-            <img
-              className="hero-cutout-img"
-              src="/assets/images/biriyani-cutout.png"
-              alt="Chankile Biriyani — Special Kerala Chicken Biriyani plate"
-              fetchPriority="high"
-            />
-            <div className="price-stamp">
-              <small>Only</small>
-              <b>{formatINR(startingPrice)}</b>
-              <span>per plate</span>
-            </div>
-            <div className="dish-tag">
-              <span className="dish-tag-dot" aria-hidden="true" />
-              <div>
-                <b>{primaryDish?.nameEn || "Special Chicken Biriyani"}</b>
-                <small lang="ml">
-                  {primaryDish?.nameMl || "സ്പെഷ്യൽ ചിക്കൻ ബിരിയാണി"}
-                </small>
-              </div>
-            </div>
-          </div>
-        </section>
+        <CinematicBiriyaniHero
+          settings={settings}
+          primaryDish={primaryDish}
+          startingPrice={startingPrice}
+          orderingOpen={orderingOpen}
+          closingFormatted={closingFormatted}
+          qty={primaryDish ? (cardQty[primaryDish.slug] ?? 1) : 1}
+          onChangeQty={(next) => {
+            if (!primaryDish) return;
+            setCardQty((prev) => ({
+              ...prev,
+              [primaryDish.slug]: Math.max(1, Math.min(99, next)),
+            }));
+          }}
+          onAddToOrder={(plates) => {
+            if (!primaryDish) return;
+            setQty(primaryDish.slug, (cart[primaryDish.slug] || 0) + plates);
+            showToast(`Added ${plates} × ${primaryDish.nameEn}`);
+          }}
+        />
 
         <div className="promise-bar" lang="ml">
           <span>പാർട്ടി ഓർഡറുകൾ സ്വീകരിക്കുന്നതാണ്</span>
@@ -1124,36 +1132,19 @@ export function ClassicStorefront({
         </div>
       </footer>
 
-      <div className={`float${cartCount > 0 ? " float-lifted" : ""}`}>
-        <button
-          type="button"
-          id="top"
-          hidden={!showTop}
-          aria-label="Back to top"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        >
-          <ArrowUp size={19} aria-hidden="true" />
-        </button>
-        <a
-          className="call"
-          href={`tel:${phoneDigits}`}
-          aria-label={`Call ${settings.phone}`}
-        >
-          <Phone size={19} aria-hidden="true" />
-        </a>
-        <a
-          className="whatsapp"
-          href={`https://wa.me/${settings.whatsappNumber}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`WhatsApp +${settings.whatsappNumber}`}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M20.2 11.6a8.1 8.1 0 0 1-11.9 7.1L4 20l1.3-4.1a8.1 8.1 0 1 1 14.9-4.3z" />
-            <path d="M8.2 8.3c.2-.4.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.3.1.5-.1.7l-.5.6c-.2.2-.2.4-.1.6.5 1 1.3 1.7 2.3 2.2.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5v.6c0 .3-.2.6-.5.7-.7.3-1.5.3-2.3.1-1.2-.3-2.5-1.1-3.6-2.1-1.1-1.1-1.8-2.3-2.1-3.5-.2-.7-.2-1.3.1-1.8z" />
-          </svg>
-        </a>
-      </div>
+      <BiriyaniChankBot
+        settings={settings}
+        menu={menu}
+        orderingOpen={orderingOpen}
+        cartCount={cartCount}
+        showTop={showTop}
+        onScrollTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        onAddToCart={(slug, qty) => {
+          const item = menu.find((m) => m.slug === slug);
+          setQty(slug, (cart[slug] || 0) + qty);
+          showToast(`Added ${qty} × ${item?.nameEn ?? "Chicken Biriyani"}`);
+        }}
+      />
 
       {cartCount > 0 ? (
         <div
@@ -1298,6 +1289,7 @@ export function ClassicStorefront({
           </div>
         ) : null}
         <form
+          key={customer?.id ?? "guest"}
           id="orderForm"
           noValidate
           hidden={reviewStep}
@@ -1305,19 +1297,41 @@ export function ClassicStorefront({
         >
           <label>
             Full name
-            <input name="name" type="text" autoComplete="name" required />
+            <input
+              name="name"
+              type="text"
+              autoComplete="name"
+              defaultValue={customer?.name ?? ""}
+              required
+            />
           </label>
           <label>
             Mobile number
-            <input name="mobile" type="tel" autoComplete="tel" required />
+            <input
+              name="mobile"
+              type="tel"
+              autoComplete="tel"
+              defaultValue={customer?.mobile ?? ""}
+              required
+            />
           </label>
           <label>
             WhatsApp number
-            <input name="wa" type="tel" required />
+            <input
+              name="wa"
+              type="tel"
+              defaultValue={customer?.whatsapp ?? customer?.mobile ?? ""}
+              required
+            />
           </label>
           <label>
             Email (optional)
-            <input name="email" type="email" autoComplete="email" />
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              defaultValue={customer?.email ?? ""}
+            />
           </label>
           <label>
             Order type
@@ -1353,11 +1367,21 @@ export function ClassicStorefront({
             </label>
             <label>
               Street / location
-              <input name="street" type="text" required />
+              <input
+                name="street"
+                type="text"
+                defaultValue={customer?.addresses?.[0] ?? customer?.place ?? ""}
+                required
+              />
             </label>
             <label>
               Town
-              <input name="town" type="text" required />
+              <input
+                name="town"
+                type="text"
+                defaultValue={customer?.place ?? ""}
+                required
+              />
             </label>
             <label>
               PIN code
@@ -1418,12 +1442,24 @@ export function ClassicStorefront({
               href={reviewWaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() =>
+              onClick={() => {
+                if (pendingOrderPayload) {
+                  fetch("/api/orders", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(pendingOrderPayload),
+                    keepalive: true,
+                  })
+                    .then(() => setOrdersRefreshKey((k) => k + 1))
+                    .catch(() => {
+                      // WhatsApp order still proceeds even if DB save fails
+                    });
+                }
                 showToast(
-                  "Press Send in WhatsApp. The order is confirmed only when we reply.",
+                  "Order saved! Press Send in WhatsApp to confirm.",
                   "checkout",
-                )
-              }
+                );
+              }}
             >
               Confirm order on WhatsApp
             </a>
@@ -1431,6 +1467,27 @@ export function ClassicStorefront({
         </div>
         {toastInDialog === "checkout" ? toastElement : null}
       </dialog>
+
+      <CustomerAccountModal
+        open={accountOpen}
+        customer={customer}
+        refreshKey={ordersRefreshKey}
+        onClose={() => setAccountOpen(false)}
+        onAuthChange={(next) => {
+          setCustomer(next);
+          if (next) setOrdersRefreshKey((k) => k + 1);
+        }}
+        onReorder={(items) => {
+          items.forEach((item) => {
+            setQty(item.slug, (cart[item.slug] || 0) + item.quantity);
+          });
+          showToast("Added previous order to your bag!");
+          cartDialogRef.current?.showModal();
+        }}
+        onGoToMenu={() => {
+          document.querySelector("#menu")?.scrollIntoView({ behavior: "smooth" });
+        }}
+      />
     </div>
   );
 }

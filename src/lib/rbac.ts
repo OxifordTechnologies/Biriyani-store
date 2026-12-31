@@ -120,6 +120,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin/inventory", label: "Inventory & Stock", group: "Operations", permission: "inventory:manage", icon: "inventory", phase: 3 },
   { href: "/admin/recipes", label: "Recipes & Costing", group: "Operations", permission: "recipes:manage", icon: "recipes", phase: 3 },
   { href: "/admin/expenses", label: "Expenses", group: "Finance", permission: "expenses:view", icon: "expenses", phase: 3 },
+  { href: "/admin/daily-uploads", label: "Daily Uploads", group: "Finance", permission: "expenses:view", icon: "inventory", phase: 3 },
   { href: "/admin/sales", label: "Sales & Offline", group: "Finance", permission: "sales:create", icon: "sales", phase: 3 },
   { href: "/admin/profit-loss", label: "Profit & Loss", group: "Finance", permission: "profit:view", icon: "profit", phase: 5 },
   { href: "/admin/analytics", label: "Sales Analytics", group: "Finance", permission: "analytics:view", icon: "analytics", phase: 5 },

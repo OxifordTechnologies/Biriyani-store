@@ -623,6 +623,8 @@ export const customers = pgTable(
     mobile: varchar("mobile", { length: 20 }).notNull(),
     whatsapp: varchar("whatsapp", { length: 20 }),
     email: varchar("email", { length: 191 }),
+    place: varchar("place", { length: 140 }),
+    passwordHash: varchar("password_hash", { length: 255 }),
     addresses: jsonb("addresses").$type<string[]>(),
     birthday: date("birthday", { mode: "string" }),
     loyaltyPoints: integer("loyalty_points").notNull().default(0),
@@ -643,6 +645,26 @@ export const customers = pgTable(
       .$onUpdate(() => new Date()),
   },
   (table) => [uniqueIndex("customers_mobile_unique").on(table.mobile)],
+);
+
+export const customerSessions = pgTable(
+  "customer_sessions",
+  {
+    idHash: varchar("id_hash", { length: 64 }).primaryKey(),
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    ipAddress: varchar("ip_address", { length: 64 }),
+    userAgent: varchar("user_agent", { length: 255 }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("customer_sessions_customer_idx").on(table.customerId),
+    index("customer_sessions_expires_idx").on(table.expiresAt),
+  ],
 );
 
 export const offers = pgTable(

@@ -6,6 +6,9 @@ import {
   ResponsiveContainer,
   AreaChart,
   Area,
+  BarChart,
+  Bar,
+  Cell,
   XAxis,
   YAxis,
   Tooltip,
@@ -117,20 +120,36 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
     chartView === "weekly" ? data?.weeklySeries ?? [] : data?.monthlySeries ?? [];
   const k = data?.kpis;
 
+  const rangeLabel = (() => {
+    if (lang !== "ml") return data?.range.label;
+    switch (data?.range.preset) {
+      case "today":
+        return "ഇന്ന് (IST)";
+      case "yesterday":
+        return "ഇന്നലെ (IST)";
+      case "this_week":
+        return "ഈ ആഴ്ച (IST)";
+      case "this_month":
+        return "ഈ മാസം (IST)";
+      default:
+        return data?.range.label;
+    }
+  })();
+
   const heroCards = k
     ? [
         {
           href: "/admin/sales",
           label: t(lang, "kpiTotalSales"),
           value: formatINR(k.totalSales),
-          sub: data?.range.label,
+          sub: rangeLabel,
           icon: IndianRupee,
           cardClass:
-            "bg-gradient-to-br from-[#942821] to-[#5e1714] border-[#7a1e1a] text-white shadow-lg shadow-[#942821]/25",
-          labelClass: "text-[#fbd97b]",
+            "bg-gradient-to-br from-[#8b221c] to-[#521210] border-[#741c17] text-white shadow-lg shadow-[#8b221c]/20",
+          labelClass: "text-[#fde68a]",
           valueClass: "text-white",
-          subClass: "text-white/80",
-          iconWrapClass: "bg-white/15 text-[#fbd97b]",
+          subClass: "text-white/85",
+          iconWrapClass: "bg-white/15 text-[#fde68a]",
           badge: null as string | null,
           badgeClass: "",
         },
@@ -141,11 +160,11 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
           sub: lang === "ml" ? "വാങ്ങിയതും ചെലവുകളും" : "Recorded purchases & ops",
           icon: TrendingDown,
           cardClass:
-            "bg-gradient-to-br from-[#fff5e6] to-[#ffe4bf] border-[#e68124]/50 shadow-md shadow-[#e68124]/15",
-          labelClass: "text-[#9a4308]",
-          valueClass: "text-[#6b2a04]",
-          subClass: "text-[#8c4f24]",
-          iconWrapClass: "bg-[#e68124]/20 text-[#b55110]",
+            "bg-gradient-to-br from-[#fff8ef] to-[#ffedd5] border-[#e8a35d]/55 shadow-md shadow-[#e68124]/10",
+          labelClass: "text-[#9a3d0a]",
+          valueClass: "text-[#5c2305]",
+          subClass: "text-[#7c431f]",
+          iconWrapClass: "bg-[#e68124]/20 text-[#9a3d0a]",
           badge: null as string | null,
           badgeClass: "",
         },
@@ -164,11 +183,11 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
           icon: k.estimatedProfit >= 0 ? TrendingUp : TrendingDown,
           cardClass:
             k.estimatedProfit >= 0
-              ? "bg-gradient-to-br from-[#ecfdf5] to-[#ccf5e1] border-emerald-500/45 shadow-md shadow-emerald-600/15"
+              ? "bg-gradient-to-br from-[#f0fdf7] to-[#d6f7e7] border-emerald-500/40 shadow-md shadow-emerald-600/10"
               : "bg-gradient-to-br from-[#fef2f2] to-[#fddcdc] border-rose-400/55 shadow-md shadow-rose-600/15",
-          labelClass: k.estimatedProfit >= 0 ? "text-emerald-800" : "text-rose-800",
+          labelClass: k.estimatedProfit >= 0 ? "text-emerald-900" : "text-rose-800",
           valueClass: k.estimatedProfit >= 0 ? "text-emerald-950" : "text-rose-900",
-          subClass: k.estimatedProfit >= 0 ? "text-emerald-800/80" : "text-rose-800/80",
+          subClass: k.estimatedProfit >= 0 ? "text-emerald-800/90" : "text-rose-800/80",
           iconWrapClass:
             k.estimatedProfit >= 0
               ? "bg-emerald-600/15 text-emerald-700"
@@ -193,11 +212,11 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
           sub: lang === "ml" ? "നേരിട്ടും ഓൺലൈനും" : "Online + offline portions",
           icon: Flame,
           cardClass:
-            "bg-gradient-to-br from-[#fffbeb] to-[#fcedc1] border-[#e6b647]/65 shadow-md shadow-[#e6b647]/20",
-          labelClass: "text-[#8a4d09]",
-          valueClass: "text-[#5c2a07]",
-          subClass: "text-[#85541a]",
-          iconWrapClass: "bg-[#f5c54e]/40 text-[#8a4d09]",
+            "bg-gradient-to-br from-[#fffdf2] to-[#fef2c7] border-[#e0b243]/55 shadow-md shadow-[#e0b243]/15",
+          labelClass: "text-[#85470a]",
+          valueClass: "text-[#4d2606]",
+          subClass: "text-[#784b18]",
+          iconWrapClass: "bg-[#f5c54e]/40 text-[#85470a]",
           badge: lang === "ml" ? "പ്ലേറ്റുകൾ" : "Plates",
           badgeClass: "bg-[#9a5508] text-white",
         },
@@ -279,23 +298,37 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+          <p
+            className={
+              lang === "ml"
+                ? "text-xs font-semibold text-[#8f241e]"
+                : "text-xs font-semibold uppercase tracking-[0.2em] text-gold"
+            }
+          >
             {t(lang, "overviewEyebrow")}
           </p>
-          <h1 className="font-serif text-3xl font-bold text-ivory">
+          <h1
+            className={
+              lang === "ml"
+                ? "mt-1 text-2xl font-bold leading-snug text-[#1f1512] sm:text-[1.75rem]"
+                : "font-serif text-3xl font-bold text-ivory"
+            }
+          >
             {t(lang, "overviewTitle")}
           </h1>
-          <p className="mt-1 text-xs text-muted">{t(lang, "overviewSubtitle")}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-[#5c4b40]">
+            {t(lang, "overviewSubtitle")}
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap gap-1 rounded-full border border-border-warm bg-espresso p-1">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="flex w-full max-w-full flex-nowrap items-center justify-between gap-0.5 overflow-x-auto whitespace-nowrap rounded-full border border-border-warm bg-espresso p-1 sm:w-auto sm:gap-1">
             {presets.map((p) => (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => setPreset(p.id)}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                className={`flex-1 rounded-full px-2 py-1 text-center text-[11px] font-semibold transition sm:flex-none sm:px-3 sm:py-1.5 sm:text-xs ${
                   preset === p.id
                     ? "bg-gold text-white"
                     : "text-muted hover:text-ivory"
@@ -305,44 +338,42 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={loadData}
-            className="rounded-full border border-border-warm bg-espresso p-2 text-muted hover:border-gold/40 hover:text-gold"
-            aria-label="Refresh dashboard"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          </button>
         </div>
       </div>
 
       {/* Prominent Manual-Entry-First Quick Action Bar */}
-      <section className="glass-card rounded-2xl border-gold/25 bg-gradient-to-r from-[#fff0dd] via-espresso to-espresso p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <section className="glass-card rounded-2xl border-gold/25 bg-gradient-to-r from-[#fff0dd] via-espresso to-espresso p-3 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
           <div>
-            <h2 className="font-serif text-lg font-bold text-gold">
+            <h2
+              className={`text-base font-bold text-[#8f241e] sm:text-[1.05rem] ${
+                lang === "ml" ? "" : "font-serif sm:text-lg"
+              }`}
+            >
               {t(lang, "quickEntryTitle")}
             </h2>
-            <p className="text-xs text-muted">{t(lang, "quickEntrySubtitle")}</p>
+            <p className="hidden text-[12.5px] text-[#5c4b40] sm:block">
+              {t(lang, "quickEntrySubtitle")}
+            </p>
           </div>
           <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:gap-2.5">
             <Link
               href="/admin/sales"
-              className="gold-gradient inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:brightness-110 sm:min-h-0 sm:text-xs"
+              className="gold-gradient inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:brightness-110 sm:min-h-0 sm:text-xs"
             >
               <PlusCircle className="h-4 w-4" />
               {t(lang, "quickAddSale")}
             </Link>
             <Link
               href="/admin/expenses"
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-gold/35 bg-espresso px-4 py-2.5 text-sm font-bold text-gold transition hover:bg-surface-elevated sm:min-h-0 sm:text-xs"
+              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-gold/35 bg-espresso px-4 py-2 text-sm font-bold text-gold transition hover:bg-surface-elevated sm:min-h-0 sm:text-xs"
             >
               <ReceiptIndianRupee className="h-4 w-4" />
               {t(lang, "quickAddExpense")}
             </Link>
             <Link
               href="/admin/inventory"
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-border-warm bg-espresso px-4 py-2.5 text-sm font-bold text-ivory transition hover:border-gold/40 hover:text-gold sm:min-h-0 sm:text-xs"
+              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-border-warm bg-espresso px-4 py-2 text-sm font-bold text-ivory transition hover:border-gold/40 hover:text-gold sm:min-h-0 sm:text-xs"
             >
               <Boxes className="h-4 w-4" />
               {t(lang, "quickAddStock")}
@@ -411,7 +442,7 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className={`truncate text-[10px] font-extrabold uppercase tracking-[0.12em] sm:text-xs ${card.labelClass}`}>
+                      <p className={`text-[12.5px] font-semibold leading-snug sm:text-[13px] ${card.labelClass}`}>
                         {card.label}
                       </p>
                       {card.badge ? (
@@ -424,10 +455,10 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
                       <Icon className="h-5 w-5" />
                     </span>
                   </div>
-                  <p className={`mt-3 truncate font-serif text-2xl font-extrabold tracking-tight sm:mt-4 sm:text-4xl ${card.valueClass}`}>
+                  <p className={`mt-3 truncate font-serif text-2xl font-bold tracking-tight tabular-nums sm:mt-4 sm:text-[2.1rem] ${card.valueClass}`}>
                     {card.value}
                   </p>
-                  <p className={`mt-1 truncate text-[10px] font-medium sm:text-xs ${card.subClass}`}>
+                  <p className={`mt-1.5 text-[11.5px] font-medium leading-snug sm:text-xs ${card.subClass}`}>
                     {card.sub}
                   </p>
                 </Link>
@@ -445,15 +476,15 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
                   className="glass-card rounded-2xl p-3.5 transition hover:border-gold/30 sm:p-5"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-xs">
+                    <p className="text-[12.5px] font-semibold leading-snug text-[#473830]">
                       {card.label}
                     </p>
                     <Icon className={`h-4 w-4 shrink-0 ${card.accent}`} />
                   </div>
-                  <p className="mt-2 truncate font-serif text-xl font-bold text-ivory sm:mt-3 sm:text-2xl">
+                  <p className="mt-2 truncate font-serif text-xl font-bold text-[#1f1512] tabular-nums sm:mt-3 sm:text-2xl">
                     {card.value}
                   </p>
-                  <p className="mt-0.5 truncate text-[10px] text-muted sm:mt-1 sm:text-[11px]">{card.sub}</p>
+                  <p className="mt-1 text-[11.5px] leading-snug text-[#6a594e]">{card.sub}</p>
                 </div>
               );
             })}
@@ -542,6 +573,162 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
               </ResponsiveContainer>
             </div>
           </section>
+
+          {/* Daily Net Profit Bar Chart & Business Improvement Methods */}
+          <div className="grid gap-4 lg:grid-cols-2">
+            <section className="glass-card rounded-2xl p-4 sm:p-6">
+              <div className="mb-4">
+                <h2 className="font-serif text-lg font-bold text-ivory">
+                  {lang === "ml" ? "ദിവസേനയുള്ള ലാഭ-നഷ്ടം" : "Daily Net Profit / Loss"}
+                </h2>
+                <p className="text-xs text-muted">
+                  {lang === "ml"
+                    ? "ഓരോ ദിവസത്തെയും വിൽപ്പനയിൽ നിന്ന് ചെലവ് കുറച്ചുള്ള ലാഭം."
+                    : "Sales minus expenses for each day (green = profit, red = loss)."}
+                </p>
+              </div>
+              <div className="h-56 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={series.map((d) => ({
+                      ...d,
+                      net: (d.sales || 0) - (d.expenses || 0),
+                    }))}
+                  >
+                    <CartesianGrid stroke="#e9ded1" strokeDasharray="3 3" />
+                    <XAxis dataKey="label" stroke="#75685e" fontSize={11} />
+                    <YAxis stroke="#75685e" fontSize={11} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#fffdf8",
+                        border: "1px solid #e9ded1",
+                        borderRadius: "12px",
+                        color: "#2c221d",
+                      }}
+                      formatter={(val: number) => formatINR(val)}
+                    />
+                    <Bar
+                      dataKey="net"
+                      name={lang === "ml" ? "ലാഭം / നഷ്ടം" : "Net Profit"}
+                      radius={[6, 6, 0, 0]}
+                    >
+                      {series.map((d, idx) => {
+                        const net = (d.sales || 0) - (d.expenses || 0);
+                        return (
+                          <Cell
+                            key={`cell-${idx}`}
+                            fill={net >= 0 ? "#15803d" : "#b91c1c"}
+                          />
+                        );
+                      })}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+
+            <section className="glass-card flex flex-col justify-between rounded-2xl p-4 sm:p-6">
+              <div>
+                <h2 className="font-serif text-lg font-bold text-ivory">
+                  {lang === "ml"
+                    ? "ബിസിനസ് മെച്ചപ്പെടുത്താനുള്ള വഴികൾ"
+                    : "Business Health & Improvement"}
+                </h2>
+                <p className="mt-0.5 text-xs text-muted">
+                  {lang === "ml"
+                    ? "നിലവിലെ കണക്കുകൾ അടിസ്ഥാനമാക്കിയുള്ള പ്രധാന വിവരങ്ങൾ."
+                    : "Key ratios and action items based on your current numbers."}
+                </p>
+
+                {(() => {
+                  const sales = data?.kpis.totalSales ?? 0;
+                  const expenses = data?.kpis.totalExpenses ?? 0;
+                  const totalOrders = data?.kpis.totalOrders ?? 0;
+                  const profit = sales - expenses;
+                  const expenseRatio =
+                    sales > 0 ? Math.min(100, Math.round((expenses / sales) * 100)) : 0;
+                  const profitMargin =
+                    sales > 0 ? Math.round((profit / sales) * 100) : 0;
+                  const avgOrder =
+                    totalOrders > 0 ? Math.round(sales / totalOrders) : 0;
+
+                  return (
+                    <div className="mt-4 space-y-3">
+                      <div className="rounded-xl border border-border-warm bg-espresso p-3">
+                        <div className="flex items-center justify-between text-xs font-semibold">
+                          <span className="text-muted">
+                            {lang === "ml" ? "ചെലവ് / വരുമാന അനുപാതം" : "Expense-to-Sales Ratio"}
+                          </span>
+                          <span className="text-ivory">{expenseRatio}%</span>
+                        </div>
+                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#e9ded1]">
+                          <div
+                            className={`h-full rounded-full ${
+                              expenseRatio > 70 ? "bg-crimson" : "bg-emerald-600"
+                            }`}
+                            style={{ width: `${expenseRatio}%` }}
+                          />
+                        </div>
+                        <p className="mt-1.5 text-[11px] text-muted">
+                          {sales === 0
+                            ? lang === "ml"
+                              ? "വിൽപ്പനയും ചെലവും ചേർക്കുമ്പോൾ ലാഭ ശതമാനം കാണാം."
+                              : "Add sales and expenses to track your profit margin."
+                            : expenseRatio > 70
+                              ? lang === "ml"
+                                ? `ചെലവ് ${expenseRatio}% ആണ് — വലിയ ചെലവുകൾ കുറയ്ക്കാൻ നോക്കുക.`
+                                : `Expenses are ${expenseRatio}% of sales — review top cost items.`
+                              : lang === "ml"
+                                ? `മികച്ച ലാഭം (${profitMargin}% മാർജിൻ). ഇതേ നിലവാരം തുടരുക.`
+                                : `Healthy ${profitMargin}% profit margin. Keep it up!`}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div className="rounded-xl border border-border-warm bg-espresso p-3">
+                          <p className="text-[11px] text-muted">
+                            {lang === "ml" ? "ശരാശരി ഓർഡർ" : "Avg. Order Value"}
+                          </p>
+                          <p className="mt-1 font-serif text-lg font-bold text-ivory">
+                            {formatINR(avgOrder)}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-border-warm bg-espresso p-3">
+                          <p className="text-[11px] text-muted">
+                            {lang === "ml" ? "കുറവുള്ള സ്റ്റോക്ക്" : "Low Stock Items"}
+                          </p>
+                          <p className="mt-1 font-serif text-lg font-bold text-ivory">
+                            {data?.kpis.lowStockCount ?? 0}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-border-warm pt-3">
+                <Link
+                  href="/admin/profit-loss"
+                  className="rounded-lg border border-border-warm bg-espresso px-3 py-1.5 text-xs font-semibold text-ivory transition hover:border-gold/40"
+                >
+                  {lang === "ml" ? "ലാഭ-നഷ്ട കണക്ക്" : "Profit & Loss"}
+                </Link>
+                <Link
+                  href="/admin/analytics"
+                  className="rounded-lg border border-border-warm bg-espresso px-3 py-1.5 text-xs font-semibold text-ivory transition hover:border-gold/40"
+                >
+                  {lang === "ml" ? "വിൽപ്പന വിശകലനം" : "Sales Analytics"}
+                </Link>
+                <Link
+                  href="/admin/insights"
+                  className="rounded-lg border border-border-warm bg-espresso px-3 py-1.5 text-xs font-semibold text-ivory transition hover:border-gold/40"
+                >
+                  {lang === "ml" ? "ബിസിനസ് നിർദ്ദേശങ്ങൾ" : "Business Insights"}
+                </Link>
+              </div>
+            </section>
+          </div>
         </>
       )}
     </div>
