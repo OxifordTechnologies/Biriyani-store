@@ -1168,6 +1168,14 @@ export function ClassicStorefront({
             © <span id="year">{new Date().getFullYear()}</span>{" "}
             {settings.businessName}
           </span>
+          <a
+            href="https://www.oxifordtechnologies.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "#f5c54e", fontWeight: 600 }}
+          >
+            Developed by Oxiford Technologies
+          </a>
           <a href="#home">
             Back to top <ArrowUp size={13} aria-hidden="true" />
           </a>

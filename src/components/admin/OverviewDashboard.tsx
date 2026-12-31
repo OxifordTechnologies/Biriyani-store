@@ -481,7 +481,7 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
                     </p>
                     <Icon className={`h-4 w-4 shrink-0 ${card.accent}`} />
                   </div>
-                  <p className="mt-2 truncate font-sans text-xl font-bold text-[#1f1512] tabular-nums sm:mt-3 sm:text-2xl">
+                  <p className="mt-2 font-sans text-lg font-bold leading-snug text-[#1f1512] tabular-nums sm:mt-3 sm:text-xl">
                     {card.value}
                   </p>
                   <p className="mt-1 text-[11.5px] leading-snug text-[#6a594e]">{card.sub}</p>
@@ -729,6 +729,130 @@ export function OverviewDashboard({ deniedNotice }: { deniedNotice?: boolean }) 
               </div>
             </section>
           </div>
+
+          {/* Smart Weekly Prep Pattern & Profit Booster */}
+          {(() => {
+            const monthly = data?.monthlySeries ?? [];
+            const dayNamesEn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+            const dayNamesMl = ["ഞായർ", "തിങ്കൾ", "ചൊവ്വ", "ബുധൻ", "വ്യാഴം", "വെള്ളി", "ശനി"];
+            const buckets = Array.from({ length: 7 }, () => ({ totalSales: 0, count: 0 }));
+            for (const pt of monthly) {
+              const dt = new Date(`${pt.date}T12:00:00+05:30`);
+              const dow = Number.isNaN(dt.getTime()) ? 0 : dt.getDay();
+              buckets[dow].totalSales += pt.sales || 0;
+              buckets[dow].count += 1;
+            }
+            const avgPrice = 120;
+            const todayDow = new Date().getDay();
+            const order = [1, 2, 3, 4, 5, 6, 0]; // Mon..Sun
+            const weekdayStats = order.map((dow) => {
+              const b = buckets[dow];
+              const avgRev = b.count > 0 ? b.totalSales / b.count : 0;
+              const avgPlates = Math.round(avgRev / avgPrice);
+              const recommended = Math.max(10, Math.ceil(avgPlates * 1.1));
+              return {
+                dow,
+                label: lang === "ml" ? dayNamesMl[dow] : dayNamesEn[dow],
+                avgPlates,
+                recommended,
+                isToday: dow === todayDow,
+              };
+            });
+
+            const sales = data?.kpis.totalSales ?? 0;
+            const expenses = data?.kpis.totalExpenses ?? 0;
+            const profit = data?.kpis.estimatedProfit ?? 0;
+            const sold = data?.kpis.biryanisSold ?? 0;
+            const avail = data?.kpis.availableBiryaniQty ?? 0;
+            const profitPerPlate = sold > 0 ? Math.round(profit / sold) : 45;
+            const extra5Profit = Math.max(20, profitPerPlate) * 5;
+
+            return (
+              <section className="glass-card rounded-2xl p-4 sm:p-6">
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="font-serif text-lg font-bold text-ivory">
+                      {lang === "ml"
+                        ? "ആഴ്ചയിലെ ബിരിയാണി കണക്കും ലാഭം കൂട്ടാനുള്ള വഴികളും"
+                        : "Smart Weekly Prep Pattern & Profit Booster"}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {lang === "ml"
+                        ? "കഴിഞ്ഞ 30 ദിവസത്തെ വിൽപ്പന അടിസ്ഥാനമാക്കി ഓരോ ദിവസവും ഉണ്ടാക്കേണ്ട ഏകദേശ പ്ലേറ്റുകൾ."
+                        : "Recommended daily plates to cook based on your last 30 days of sales."}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+                  {weekdayStats.map((d) => (
+                    <div
+                      key={d.dow}
+                      className={`rounded-xl border p-3 text-center transition ${
+                        d.isToday
+                          ? "border-gold bg-gold/10"
+                          : "border-border-warm bg-obsidian/50"
+                      }`}
+                    >
+                      <p className="text-xs font-bold text-muted">
+                        {d.label}
+                        {d.isToday ? (lang === "ml" ? " (ഇന്ന്)" : " (Today)") : ""}
+                      </p>
+                      <p className="mt-1 font-sans text-xl font-bold tabular-nums text-ivory">
+                        {d.recommended}
+                      </p>
+                      <p className="text-[11px] text-muted">
+                        {lang === "ml"
+                          ? `ശരാശരി: ${d.avgPlates}`
+                          : `Avg: ${d.avgPlates} plates`}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+                  <div className="rounded-xl border border-border-warm bg-obsidian/45 p-3">
+                    <p className="text-xs font-bold text-gold">
+                      {lang === "ml" ? "1. ചെലവ് നിയന്ത്രണം" : "1. Control Expense Ratio"}
+                    </p>
+                    <p className="mt-1 text-xs text-muted">
+                      {sales > 0 && expenses > sales * 0.55
+                        ? lang === "ml"
+                          ? "ചെലവ് വിൽപ്പനയുടെ 55%-ൽ കൂടുതലാണ്. ചിക്കൻ/അരി ബൾക്കായി വാങ്ങി ചെലവ് കുറയ്ക്കാം."
+                          : "Expenses exceed 55% of sales. Bulk-buying chicken & rice can boost margins immediately."
+                        : lang === "ml"
+                          ? "ചെലവ് നല്ല നിയന്ത്രണത്തിലാണ്. ഇതേ രീതി തുടരുക!"
+                          : "Your expense ratio is healthy. Keep tracking daily purchases to protect margins."}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border-warm bg-obsidian/45 p-3">
+                    <p className="text-xs font-bold text-emerald-400">
+                      {lang === "ml" ? "2. ബാക്കി വരുന്നവ ഒഴിവാക്കുക" : "2. Reduce Leftover Plates"}
+                    </p>
+                    <p className="mt-1 text-xs text-muted">
+                      {avail > 0
+                        ? lang === "ml"
+                          ? `ഇന്ന് ${avail} പ്ലേറ്റ് ബാക്കിയുണ്ട്. വൈകുന്നേരം 4 മണിക്ക് ശേഷം ഓഫർ നൽകി ഇവ വിറ്റാൽ നഷ്ടം ഒഴിവാക്കാം.`
+                          : `${avail} plates remaining today. Offering a late-afternoon combo or WhatsApp broadcast converts leftovers into profit.`
+                        : lang === "ml"
+                          ? "സ്റ്റോക്ക് കൃത്യമായി വിറ്റുതീരുന്നുണ്ട്!"
+                          : "Zero leftover waste — your daily batch sizing is well-balanced."}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border-warm bg-obsidian/45 p-3">
+                    <p className="text-xs font-bold text-amber-300">
+                      {lang === "ml" ? "3. ലാഭം കൂട്ടാൻ (+5 പ്ലേറ്റ്)" : "3. Grow Profit (+5 Plates/Day)"}
+                    </p>
+                    <p className="mt-1 text-xs text-muted">
+                      {lang === "ml"
+                        ? `ദിവസവും 5 പ്ലേറ്റ് അധികം വിറ്റാൽ ഏകദേശം ${formatINR(extra5Profit)}/ദിവസം അധിക ലാഭം നേടാം.`
+                        : `Selling just 5 extra plates/day adds ~${formatINR(extra5Profit)}/day in profit. Promote Party Orders for 20+ plates!`}
+                    </p>
+                  </div>
+                </div>
+              </section>
+            );
+          })()}
         </>
       )}
     </div>

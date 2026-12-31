@@ -1,5 +1,6 @@
 import path from "path";
 import { PGlite } from "@electric-sql/pglite";
+import { sql } from "drizzle-orm";
 import { drizzle as drizzlePg, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { Pool } from "pg";
@@ -15,6 +16,8 @@ declare global {
   var __chankilePgPool: Pool | undefined;
   // eslint-disable-next-line no-var
   var __chankilePglite: PGlite | undefined;
+  // eslint-disable-next-line no-var
+  var __chankileIndexesReady: boolean | undefined;
 }
 
 function isPostgresUrl(url: string | undefined): url is string {
@@ -61,7 +64,32 @@ export function getDb(): AppDb {
   globalThis.__chankilePglite = pglite;
   // PGlite and node-postgres share the exact same Drizzle PgDatabase query API
   globalThis.__chankileDb = drizzlePglite(pglite, { schema }) as unknown as AppDb;
+  schedulePerformanceIndexes(globalThis.__chankileDb);
   return globalThis.__chankileDb;
+}
+
+function schedulePerformanceIndexes(db: AppDb) {
+  if (globalThis.__chankileIndexesReady) return;
+  globalThis.__chankileIndexesReady = true;
+  const stmts = [
+    "CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at DESC)",
+    "CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status)",
+    "CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders (customer_id)",
+    "CREATE INDEX IF NOT EXISTS idx_sales_sale_date ON sales (sale_date DESC)",
+    "CREATE INDEX IF NOT EXISTS idx_expenses_expense_date ON expenses (expense_date DESC)",
+    "CREATE INDEX IF NOT EXISTS idx_customers_mobile ON customers (mobile)",
+    "CREATE INDEX IF NOT EXISTS idx_sessions_token_hash ON sessions (token_hash)",
+    "CREATE INDEX IF NOT EXISTS idx_daily_stock_date ON daily_stock (stock_date DESC)",
+  ];
+  void (async () => {
+    for (const s of stmts) {
+      try {
+        await db.execute(sql.raw(s));
+      } catch {
+        // Ignore if table not yet migrated in isolated test runs
+      }
+    }
+  })();
 }
 
 export function extractRows<T = Record<string, unknown>>(result: unknown): T[] {
