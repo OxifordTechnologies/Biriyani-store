@@ -552,22 +552,7 @@ export function ClassicStorefront({
         <CinematicBiriyaniHero
           settings={settings}
           primaryDish={primaryDish}
-          startingPrice={startingPrice}
-          orderingOpen={orderingOpen}
           closingFormatted={closingFormatted}
-          qty={primaryDish ? (cardQty[primaryDish.slug] ?? 1) : 1}
-          onChangeQty={(next) => {
-            if (!primaryDish) return;
-            setCardQty((prev) => ({
-              ...prev,
-              [primaryDish.slug]: Math.max(1, Math.min(99, next)),
-            }));
-          }}
-          onAddToOrder={(plates) => {
-            if (!primaryDish) return;
-            setQty(primaryDish.slug, (cart[primaryDish.slug] || 0) + plates);
-            showToast(`Added ${plates} × ${primaryDish.nameEn}`);
-          }}
         />
 
         <div className="promise-bar" lang="ml">
