@@ -189,11 +189,16 @@ export function CinematicBiriyaniHero({
         </div>
 
         <div className="cine-spotlight" aria-hidden="true" />
-        <div className="cine-steam" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
+      </div>
+
+      {/* Continuous realistic steam wisps rising above the hot biriyani */}
+      <div className="cine-steam" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
       </div>
 
       {/* Left editorial copy column (reveals cleanly after assembly completes) */}
@@ -220,14 +225,6 @@ export function CinematicBiriyaniHero({
             <s className="cine-strike">{formatINR(primaryDish.price)}</s>
           ) : null}
         </p>
-        {!orderingOpen ? (
-          <p className="cine-pause" role="alert">
-            {settings.maintenanceMode
-              ? "Briefly updating — please call or WhatsApp to order."
-              : settings.pauseReason ||
-                "Ordering is temporarily paused — sold out for today."}
-          </p>
-        ) : null}
         <div className="cine-row">
           <div className="cine-step" aria-label="Select plate quantity">
             <button

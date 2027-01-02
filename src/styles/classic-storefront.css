@@ -2793,38 +2793,13 @@
   transform: translateX(130%);
 }
 
-.classic-storefront .craft-card::before,
-.classic-storefront .review-card::before,
-.classic-storefront .contact-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    240px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(245, 197, 78, 0.22),
-    rgba(221, 116, 34, 0.08) 45%,
-    transparent 75%
-  );
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
-}
-
-.classic-storefront .craft-card:hover::before,
-.classic-storefront .review-card:hover::before,
-.classic-storefront .contact-card:hover::before {
-  opacity: 1;
-}
-
 .classic-storefront .craft-card:hover,
 .classic-storefront .review-card:hover,
 .classic-storefront .contact-card:hover,
 .classic-storefront .form-card:hover {
-  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-8px) scale(1.02);
-  border-color: rgba(221, 116, 34, 0.48);
-  box-shadow:
-    0 24px 50px rgba(58, 22, 14, 0.16),
-    0 0 0 1px rgba(245, 197, 78, 0.34);
+  transform: translateY(-5px);
+  border-color: rgba(221, 116, 34, 0.38);
+  box-shadow: 0 16px 34px rgba(58, 22, 14, 0.12);
 }
 
 .classic-storefront .craft-card:active,
@@ -4155,93 +4130,130 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(38% 48% at 70% 52%, rgba(221, 134, 48, 0.14), transparent 72%);
-  opacity: 0;
-  transition: opacity 0.9s ease-out;
+  background: radial-gradient(40% 50% at 70% 52%, rgba(245, 197, 78, 0.2), rgba(221, 134, 48, 0.08) 45%, transparent 74%);
+  opacity: 0.75;
+  animation: cineSpotlightBreathe 6.4s ease-in-out infinite;
 }
 
-.classic-storefront .cine-hero.stage-2 .cine-spotlight,
-.classic-storefront .cine-hero.stage-3 .cine-spotlight,
-.classic-storefront .cine-hero.stage-4 .cine-spotlight,
-.classic-storefront .cine-hero.stage-5 .cine-spotlight {
-  opacity: 1;
+@keyframes cineSpotlightBreathe {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
 }
 
-/* Continuous soft steam wisps rising from the hot biriyani */
+/* Continuous realistic curling steam wisps rising full-time above the biriyani */
 .classic-storefront .cine-steam {
   position: absolute;
-  right: 12%;
-  bottom: 34%;
-  width: min(360px, 42vw);
-  height: min(300px, 38vh);
+  right: 17%;
+  bottom: 42%;
+  z-index: 3;
+  width: min(320px, 34vw);
+  height: min(310px, 42vh);
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.8s ease-out;
-}
-
-.classic-storefront .cine-hero.stage-2 .cine-steam,
-.classic-storefront .cine-hero.stage-3 .cine-steam,
-.classic-storefront .cine-hero.stage-4 .cine-steam,
-.classic-storefront .cine-hero.stage-5 .cine-steam {
   opacity: 1;
 }
 
 .classic-storefront .cine-steam span {
   position: absolute;
   bottom: 0;
-  width: 96px;
-  height: 150px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(245, 234, 214, 0.24) 0%, rgba(245, 234, 214, 0) 70%);
-  filter: blur(22px);
-  animation: cineSteamRise 5.8s ease-in-out infinite;
+  width: 58px;
+  height: 155px;
+  border-radius: 52% 44% 58% 46%;
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    rgba(255, 248, 236, 0.36) 0%,
+    rgba(248, 238, 222, 0.16) 44%,
+    rgba(245, 234, 214, 0) 76%
+  );
+  filter: blur(13px);
+  will-change: transform, opacity;
+  animation: cineSteamRise 4.8s ease-in-out infinite;
 }
 
 .classic-storefront .cine-steam span:nth-child(1) {
-  left: 16%;
-  animation-delay: 0s;
+  left: 14%;
+  width: 52px;
+  height: 140px;
+  animation-delay: -0.2s;
+  animation-duration: 4.6s;
 }
 
 .classic-storefront .cine-steam span:nth-child(2) {
-  left: 44%;
-  width: 118px;
+  left: 28%;
+  width: 68px;
   height: 175px;
-  animation-delay: 1.9s;
-  animation-duration: 6.6s;
+  animation-delay: -1.1s;
+  animation-duration: 5.2s;
 }
 
 .classic-storefront .cine-steam span:nth-child(3) {
-  left: 68%;
-  animation-delay: 3.4s;
-  animation-duration: 5.4s;
+  left: 44%;
+  width: 60px;
+  height: 165px;
+  animation-delay: -2s;
+  animation-duration: 4.8s;
+}
+
+.classic-storefront .cine-steam span:nth-child(4) {
+  left: 56%;
+  width: 72px;
+  height: 185px;
+  animation-delay: -2.9s;
+  animation-duration: 5.5s;
+}
+
+.classic-storefront .cine-steam span:nth-child(5) {
+  left: 36%;
+  width: 50px;
+  height: 150px;
+  animation-delay: -3.7s;
+  animation-duration: 4.4s;
+}
+
+.classic-storefront .cine-steam span:nth-child(6) {
+  left: 66%;
+  width: 54px;
+  height: 145px;
+  animation-delay: -4.3s;
+  animation-duration: 5s;
 }
 
 @keyframes cineSteamRise {
   0% {
     opacity: 0;
-    transform: translateY(18px) translateX(0) scaleX(0.85);
+    transform: translateY(16px) translateX(0) scale(0.75, 0.85) rotate(-4deg);
   }
-  28% {
-    opacity: 0.72;
+  20% {
+    opacity: 0.78;
   }
-  70% {
-    opacity: 0.28;
-    transform: translateY(-108px) translateX(-14px) scaleX(1.3);
+  50% {
+    opacity: 0.56;
+    transform: translateY(-76px) translateX(-16px) scale(1.12, 1.08) rotate(6deg);
+  }
+  80% {
+    opacity: 0.24;
+    transform: translateY(-148px) translateX(12px) scale(1.38, 1.2) rotate(-5deg);
   }
   100% {
     opacity: 0;
-    transform: translateY(-150px) translateX(10px) scaleX(1.45);
+    transform: translateY(-195px) translateX(-6px) scale(1.6, 1.28) rotate(4deg);
   }
 }
 
 /* Left editorial copy block */
 .classic-storefront .cine-copy {
   position: absolute;
-  top: 52%;
+  top: 54%;
   left: max(6vw, calc((100vw - var(--content)) / 2));
   z-index: 4;
   width: min(560px, 50vw);
-  transform: translateY(-44%);
+  transform: translateY(-46%);
+  padding-top: 16px;
 }
 
 .classic-storefront .cine-copy > * {
@@ -4276,7 +4288,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 16px;
+  margin: 0 0 12px;
   padding: 6px 14px;
   border: 1px solid rgba(245, 197, 78, 0.34);
   border-radius: 999px;
@@ -4293,7 +4305,7 @@
   margin: 0;
   font-family: var(--serif);
   font-weight: 600;
-  font-size: clamp(2.3rem, 4.4vw, 4.15rem);
+  font-size: clamp(2.15rem, 3.85vw, 3.85rem);
   line-height: 1.06;
   letter-spacing: -0.015em;
   color: #efe3cf;
@@ -4305,18 +4317,18 @@
 }
 
 .classic-storefront .cine-desc {
-  margin: 22px 0 0;
+  margin: 14px 0 0;
   max-width: 440px;
   font-family: var(--sans);
-  font-size: clamp(0.98rem, 1.3vw, 1.18rem);
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
   line-height: 1.5;
   color: #a99d91;
 }
 
 .classic-storefront .cine-ml {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   font-family: var(--font-ml), "Noto Sans Malayalam", var(--sans);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   letter-spacing: 0;
   color: #d6b27d;
 }
@@ -4325,11 +4337,11 @@
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin: 28px 0 0;
+  margin: 18px 0 0;
   font-family: var(--sans);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  font-size: clamp(2rem, 3.1vw, 2.9rem);
+  font-size: clamp(1.9rem, 2.9vw, 2.7rem);
   line-height: 1;
   color: #efe3cf;
 }
@@ -5031,5 +5043,55 @@
   }
   .classic-storefront .reviews-form-wrap.is-mobile-open {
     display: block;
+  }
+}
+
+/* ==========================================================================
+   Our Story Founder Portrait Lively Expression & Gesture Animation
+   ========================================================================== */
+
+.classic-storefront .story-image {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.classic-storefront .story-image:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 56px rgba(58, 22, 14, 0.16);
+}
+
+.classic-storefront .story-image img {
+  transform-origin: center bottom;
+  animation: storyFounderGesture 4.8s ease-in-out infinite;
+}
+
+@keyframes storyFounderGesture {
+  0%, 55%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  65% {
+    transform: translateY(-5px) rotate(-1.8deg) scale(1.025);
+  }
+  75% {
+    transform: translateY(-2px) rotate(1.4deg) scale(1.03);
+  }
+  85% {
+    transform: translateY(-4px) rotate(-0.8deg) scale(1.015);
+  }
+}
+
+@media (min-width: 761px) {
+  .classic-storefront .order-panel {
+    grid-template-columns: 0.86fr 1.14fr;
+    align-items: stretch;
+  }
+  .classic-storefront .order-panel-media {
+    min-height: 360px;
+    max-height: 440px;
+  }
+  .classic-storefront .order-panel-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 45%;
   }
 }

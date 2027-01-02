@@ -203,45 +203,6 @@ export function ClassicStorefront({
     return () => observer.disconnect();
   }, []);
 
-  // Lightweight 60fps 3D tilt + cursor spotlight on interactive cards
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const handleMove = (e: PointerEvent) => {
-      const card = (e.target as HTMLElement | null)?.closest(
-        ".craft-card, .review-card, .contact-card",
-      ) as HTMLElement | null;
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const rx = ((y / rect.height) - 0.5) * -8;
-      const ry = ((x / rect.width) - 0.5) * 8;
-      card.style.setProperty("--mx", `${x}px`);
-      card.style.setProperty("--my", `${y}px`);
-      card.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
-      card.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
-    };
-
-    const handleLeave = (e: PointerEvent) => {
-      const card = (e.target as HTMLElement | null)?.closest(
-        ".craft-card, .review-card, .contact-card",
-      ) as HTMLElement | null;
-      if (!card) return;
-      card.style.removeProperty("--rx");
-      card.style.removeProperty("--ry");
-    };
-
-    root.addEventListener("pointermove", handleMove, { passive: true });
-    root.addEventListener("pointerout", handleLeave, { passive: true });
-    return () => {
-      root.removeEventListener("pointermove", handleMove);
-      root.removeEventListener("pointerout", handleLeave);
-    };
-  }, []);
-
   const setQty = (slug: string, q: number) => {
     setCart((prev) => {
       const next = { ...prev };

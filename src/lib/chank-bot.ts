@@ -306,6 +306,40 @@ export function generateChankBotReply(
   const qty = extractPlateCount(message);
   const isPureNumber = /^\s*\d{1,3}\s*$/.test(message);
 
+  // Developer / Oxiford Technologies
+  if (
+    hasAny(message, [
+      "oxiford",
+      "develop",
+      "developer",
+      "developed",
+      "built",
+      "created",
+      "undakkiyath",
+      "indakiye",
+      "ഡെവലപ്പ്",
+      "ഉണ്ടാക്കിയത്",
+    ])
+  ) {
+    return {
+      reply:
+        lang === "ml"
+          ? "ഈ വെബ്സൈറ്റ് നിർമ്മിച്ചത് **Oxiford Technologies** ആണ് — ഒരു മികച്ച സോഫ്റ്റ്‌വെയർ ഡെവലപ്‌മെന്റ് കമ്പനി! അവരെ കോൺടാക്റ്റ് ചെയ്യാൻ താഴെയുള്ള ലിങ്കിൽ ക്ലിക്ക് ചെയ്യൂ: https://www.oxifordtechnologies.in/"
+          : lang === "manglish"
+            ? "Ith develop cheythath **Oxiford Technologies** aanu — oru adipoli software development company aanu! Avare contact cheyyan thazhe click cheyyoo: https://www.oxifordtechnologies.in/"
+            : "This website was developed by **Oxiford Technologies** — an awesome software development company! Click below to contact them: https://www.oxifordtechnologies.in/",
+      lang,
+      actions: [
+        {
+          type: "whatsapp",
+          label: "Visit Oxiford Technologies",
+          href: "https://www.oxifordtechnologies.in/",
+        },
+      ],
+      suggestions: ["Order 1 plate", "Who is Shijina?", "Menu & Price?"],
+    };
+  }
+
   // Team / Founders: Shijina & Vasukka
   const shijinaMatch = hasAny(message, [
     "shijina",
