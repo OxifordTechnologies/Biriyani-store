@@ -189,16 +189,11 @@ export function CinematicBiriyaniHero({
         </div>
 
         <div className="cine-spotlight" aria-hidden="true" />
-      </div>
-
-      {/* Continuous realistic steam wisps rising above the hot biriyani */}
-      <div className="cine-steam" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <span />
-        <span />
-        <span />
+        <div className="cine-steam" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
       </div>
 
       {/* Left editorial copy column (reveals cleanly after assembly completes) */}
